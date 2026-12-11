@@ -1,0 +1,257 @@
+import type { GameStageId } from './types';
+
+export interface VoiceClip {
+  id: string;
+  text: string;
+  /** Optional visual cue synchronized with this clip */
+  highlightCue?:
+    | 'hoa-ban'
+    | 'area-khan-pieu'
+    | 'area-banh-giay'
+    | 'area-tung-con'
+    | 'slots'
+    | 'met'
+    | 'ring'
+    | 'baseline'
+    | 'con-zone';
+}
+
+export const STAGE_PROGRESS: Record<GameStageId, { title: string }> = {
+  PANORAMA: { title: 'Lễ hội Hoa Ban' },
+  STAGE_1_THO_CAM: { title: 'Gian hàng khăn piêu' },
+  STAGE_2_1_MET_TRONG: { title: 'Gian hàng bánh giầy' },
+  STAGE_2_2_LA_CHUOI: { title: 'Gian hàng bánh giầy' },
+  STAGE_2_3_CHIA_BANH: { title: 'Gian hàng bánh giầy' },
+  STAGE_3_1_SAP_XEP: { title: 'Sân tung còn' },
+  STAGE_3_2_TUNG_CON: { title: 'Sân tung còn' },
+};
+
+export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
+  // Màn mở đầu – Giới thiệu Lễ hội Hoa Ban
+  FESTIVAL_INTRO: [
+    {
+      id: 'fest-1',
+      text: 'Chào bạn! Bạn nhìn những bông hoa trắng kia kìa! Đó là hoa ban đấy!',
+      highlightCue: 'hoa-ban',
+    },
+    {
+      id: 'fest-2',
+      text: 'Mỗi mùa xuân, hoa ban lại nở trắng núi đồi quê mình. Mọi người cùng đến Lễ hội Hoa Ban để ngắm hoa, ca hát và vui chơi.',
+      highlightCue: 'hoa-ban',
+    },
+    {
+      id: 'fest-3',
+      text: 'Ở lễ hội có nhiều điều thú vị lắm. Bạn đi chơi hội cùng mình nhé!',
+    },
+  ],
+
+  // Giới thiệu ba khu vực trải nghiệm trên cùng toàn cảnh (chỉ giới thiệu hoạt động, chưa giao nhiệm vụ)
+  AREA_TOUR: [
+    {
+      id: 'tour-khan',
+      text: 'Đây là gian hàng khăn piêu của dân tộc mình. Mọi người thường ghé vào xem những chiếc khăn có hoa văn đẹp.',
+      highlightCue: 'area-khan-pieu',
+    },
+    {
+      id: 'tour-banh',
+      text: 'Đi hội còn có nhiều món ngon nữa đấy! Mọi người ghé gian hàng này để ăn bánh giầy.',
+      highlightCue: 'area-banh-giay',
+    },
+    {
+      id: 'tour-con',
+      text: 'Còn ở sân hội kia có trò tung còn. Người chơi sẽ tung quả còn qua chiếc vòng trên cao.',
+      highlightCue: 'area-tung-con',
+    },
+  ],
+
+  // Học sinh chọn khu vực muốn chơi
+  CHOOSE_AREA_FIRST: [
+    {
+      id: 'choose-first',
+      text: 'Bạn muốn đến đâu trước? Chạm vào nơi bạn muốn đến nhé!',
+    },
+  ],
+  CHOOSE_AREA_NEXT: [
+    {
+      id: 'choose-next',
+      text: 'Chúng mình đi đâu tiếp theo nhỉ? Bạn chọn nơi mình chưa đến nhé!',
+    },
+  ],
+
+  // Nút quay lại toàn cảnh sau khi hoàn thành khu vực
+  GO_NEXT_AREA_PROMPT: [
+    {
+      id: 'go-next-area',
+      text: 'Chúng mình đi chơi tiếp nhé!',
+    },
+  ],
+  RETURN_FESTIVAL_PROMPT: [
+    {
+      id: 'return-festival',
+      text: 'Chúng mình về xem lại lễ hội nhé!',
+    },
+  ],
+
+  // Màn 1 – Cùng Xương treo khăn piêu
+  STAGE_1_INTRO: [
+    {
+      id: 's1-1',
+      text: 'Đến gian hàng khăn piêu rồi! Bạn nhìn những hoa văn trên khăn kìa!',
+    },
+    {
+      id: 's1-2',
+      text: 'Bạn giúp mình treo khăn lên để mọi người nhìn rõ hoa văn nhé!',
+    },
+  ],
+  STAGE_1_CHOOSE_FRAME: [
+    {
+      id: 's1-3',
+      text: 'Mỗi ô treo một chiếc khăn.',
+      highlightCue: 'slots',
+    },
+    {
+      id: 's1-4',
+      text: 'Bạn chọn khung có số ô bằng số khăn nhé!',
+    },
+  ],
+  STAGE_1_GUIDE_HANG: [
+    {
+      id: 's1-guide',
+      text: 'Bạn kéo từng chiếc khăn lên khung nhé!',
+    },
+  ],
+  STAGE_1_SUCCESS: [
+    {
+      id: 's1-ok-1',
+      text: 'Đẹp quá! Số ô bằng số khăn. Khăn nào cũng được treo lên rồi!',
+    },
+  ],
+
+  // Màn 2 – Trải nghiệm bánh giầy
+  STAGE_2_1_INTRO: [
+    {
+      id: 's21-1',
+      text: 'Đến gian hàng bánh giầy rồi! Chúng mình cùng thử bày bánh nhé!',
+    },
+    {
+      id: 's21-2',
+      text: 'Số ghi trước mỗi mẹt cho biết trong mẹt có bao nhiêu chiếc bánh.',
+    },
+    {
+      id: 's21-3',
+      text: 'Mình cần một chiếc mẹt để bày bánh. Bạn chạm vào chiếc mẹt chưa có bánh nhé!',
+    },
+  ],
+  STAGE_2_1_SUCCESS: [
+    {
+      id: 's21-ok-1',
+      text: 'Đúng rồi! Trong mẹt không có chiếc bánh nào. Chúng mình dùng mẹt này để bày bánh nhé!',
+    },
+  ],
+  STAGE_2_2_INTRO: [
+    {
+      id: 's22-1',
+      text: 'Bánh giầy được làm từ gạo nếp đấy! Mình muốn bày hết bánh ở hai đĩa lên mẹt này.',
+      highlightCue: 'met',
+    },
+    {
+      id: 's22-2',
+      text: 'Mỗi chiếc bánh cần một miếng lá chuối.',
+    },
+    {
+      id: 's22-3',
+      text: 'Bạn kéo lá chuối vào mẹt sao cho số miếng lá bằng số bánh ở cả hai đĩa nhé!',
+    },
+  ],
+  STAGE_2_2_SUCCESS: [
+    {
+      id: 's22-ok-1',
+      text: 'Mỗi chiếc bánh đều có một miếng lá chuối bên dưới rồi. Trông ngon quá!',
+    },
+  ],
+  STAGE_2_3_INTRO: [
+    {
+      id: 's23-1',
+      text: 'Bạn kéo 5 chiếc bánh vào đĩa để chúng mình ăn nhé!',
+    },
+    {
+      id: 's23-2',
+      text: 'Những chiếc bánh còn lại, bạn kéo vào hộp để mình đậy nắp.',
+    },
+  ],
+  STAGE_2_3_SUCCESS: [
+    {
+      id: 's23-ok-1',
+      text: 'Bánh đã bày xong rồi! Hộp bánh cũng được đậy nắp để bánh không bị bụi. Cảm ơn bạn nhé!',
+    },
+  ],
+
+  // Màn 3 – Cùng Xương chơi tung còn
+  STAGE_3_1_INTRO: [
+    {
+      id: 's31-1',
+      text: 'Đến sân tung còn rồi! Mình sẽ thử tung quả còn qua chiếc vòng trên cao nhé!',
+      highlightCue: 'ring',
+    },
+    {
+      id: 's31-2',
+      text: 'Ở đây có ba chỗ để đứng tung còn. Các số trên thẻ cho biết mỗi chỗ đứng cách vạch này bao nhiêu bước.',
+      highlightCue: 'baseline',
+    },
+    {
+      id: 's31-3',
+      text: 'Mình muốn tung còn từ chỗ gần cột đến chỗ xa cột. Bạn kéo các thẻ số lên ba bảng theo thứ tự từ bé đến lớn nhé!',
+    },
+  ],
+  STAGE_3_2_START: [
+    {
+      id: 's32-1',
+      text: 'Mình được tung còn 6 lần. Bạn xem mình chơi nhé!',
+    },
+  ],
+  STAGE_3_2_ASK: [
+    {
+      id: 's32-2',
+      text: 'Mình được tung 6 lần, đã tung 2 lần rồi. Mình còn được tung mấy lần nữa nhỉ?',
+    },
+    {
+      id: 's32-3',
+      text: 'Bạn lấy thêm quả còn để mình chơi tiếp nhé!',
+      highlightCue: 'con-zone',
+    },
+  ],
+  STAGE_3_2_PLACE_HINT: [
+    {
+      id: 's32-hint',
+      text: 'Bạn kéo quả còn vào chỗ này nhé!',
+      highlightCue: 'con-zone',
+    },
+  ],
+  STAGE_3_SUCCESS: [
+    {
+      id: 's3-ok-1',
+      text: 'Vui quá! Mình đã tung còn xong rồi!',
+    },
+  ],
+
+  // Kết thúc bài vận dụng ngay tại màn toàn cảnh
+  ENDING: [
+    {
+      id: 'end-1',
+      text: 'Hôm nay chúng mình đã cùng treo khăn piêu, bày bánh giầy và chơi tung còn. Đi chơi hội cùng bạn thật vui! Hẹn gặp lại bạn nhé!',
+    },
+  ],
+};
+
+export const FEEDBACK_MESSAGES = {
+  STAGE_1_NO_RACK: 'Bạn chọn khung có số ô bằng số khăn nhé!',
+  STAGE_1_RACK_3_UNHUNG: 'Vẫn còn một chiếc khăn chưa được treo. Số ô ít hơn số khăn. Bạn thử chọn lại nhé!',
+  STAGE_1_RACK_5: 'Khăn đã treo hết nhưng vẫn còn một ô chưa có khăn. Số ô nhiều hơn số khăn. Bạn thử chọn lại nhé!',
+  STAGE_1_UNFINISHED: 'Vẫn còn khăn trên bàn. Bạn treo tiếp nhé!',
+  STAGE_2_1_WRONG: 'Mẹt này vẫn có bánh. Bạn thử tìm chiếc mẹt chưa có bánh nhé!',
+  STAGE_2_2_WRONG: 'Bạn nhìn lại bánh ở cả hai đĩa nhé! Mỗi chiếc bánh cần một miếng lá chuối.',
+  STAGE_2_3_PLATE_NOT_5: 'Bạn xem trên đĩa đã có đúng 5 chiếc bánh chưa nhé!',
+  STAGE_2_3_MET_REMAINING: 'Bạn cất hết những chiếc bánh còn lại vào hộp nhé!',
+  STAGE_3_1_WRONG: 'Mình muốn chơi từ chỗ gần cột đến chỗ xa cột. Bạn xem các số đã được xếp từ bé đến lớn chưa nhé!',
+  STAGE_3_2_WRONG: 'Mình được tung 6 lần, đã tung 2 lần rồi. Mình còn được tung mấy lần nữa? Bạn sửa lại số quả còn đã lấy nhé!',
+};
