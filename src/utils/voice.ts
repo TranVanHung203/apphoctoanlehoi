@@ -282,13 +282,42 @@ export function speakClips(
   options: {
     muted?: boolean;
     onClipStart?: (clip: VoiceClip, index: number) => void;
+    onTimedCueChange?: (cue: VoiceClip['highlightCue'] | null) => void;
     onPlayingChange?: (playing: boolean) => void;
     onComplete?: () => void;
   } = {},
 ): SpeakSequenceHandle {
   let cancelled = false;
   let fallbackTimer: number | null = null;
+  let timedCueStartTimer: number | null = null;
+  let timedCueEndTimer: number | null = null;
   let localAudio: HTMLAudioElement | null = null;
+
+  const clearTimedCueTimers = () => {
+    if (timedCueStartTimer !== null) {
+      window.clearTimeout(timedCueStartTimer);
+      timedCueStartTimer = null;
+    }
+    if (timedCueEndTimer !== null) {
+      window.clearTimeout(timedCueEndTimer);
+      timedCueEndTimer = null;
+    }
+    options.onTimedCueChange?.(null);
+  };
+
+  const scheduleTimedCue = (clip: VoiceClip, durationMs: number) => {
+    clearTimedCueTimers();
+    if (!clip.timedCue || cancelled) return;
+    const { cue, startRatio, endRatio } = clip.timedCue;
+    const startMs = Math.max(80, Math.round(durationMs * startRatio));
+    const endMs = Math.max(startMs + 300, Math.round(durationMs * endRatio));
+    timedCueStartTimer = window.setTimeout(() => {
+      if (!cancelled) options.onTimedCueChange?.(cue);
+    }, startMs);
+    timedCueEndTimer = window.setTimeout(() => {
+      if (!cancelled) options.onTimedCueChange?.(null);
+    }, endMs);
+  };
 
   const setPlaying = (playing: boolean) => {
     if (cancelled && playing) return;
@@ -322,6 +351,7 @@ export function speakClips(
   const cleanup = () => {
     cancelled = true;
     activePlayingListener = null;
+    clearTimedCueTimers();
     if (fallbackTimer !== null) {
       window.clearTimeout(fallbackTimer);
       fallbackTimer = null;
@@ -353,7 +383,7 @@ export function speakClips(
   let index = 0;
 
   const speakWithBrowserFallback = (
-    text: string,
+    clip: VoiceClip,
     approxMs: number,
     onDone: () => void,
   ) => {
@@ -365,12 +395,13 @@ export function speakClips(
 
     if (!canWebSpeech) {
       setPlaying(false);
+      scheduleTimedCue(clip, approxMs);
       fallbackTimer = window.setTimeout(onDone, approxMs);
       return;
     }
 
     try {
-      const utterance = new SpeechSynthesisUtterance(text);
+      const utterance = new SpeechSynthesisUtterance(clip.text);
       utterance.lang = 'vi-VN';
       utterance.rate = 0.92;
       utterance.pitch = 1.06;
@@ -380,7 +411,10 @@ export function speakClips(
       }
 
       utterance.onstart = () => {
-        if (!cancelled) setPlaying(true);
+        if (!cancelled) {
+          setPlaying(true);
+          scheduleTimedCue(clip, approxMs);
+        }
       };
       utterance.onend = () => {
         setPlaying(false);
@@ -392,6 +426,7 @@ export function speakClips(
         if (fallbackTimer !== null) {
           window.clearTimeout(fallbackTimer);
         }
+        scheduleTimedCue(clip, approxMs);
         fallbackTimer = window.setTimeout(onDone, approxMs);
       };
 
@@ -402,6 +437,7 @@ export function speakClips(
       window.speechSynthesis.speak(utterance);
     } catch {
       setPlaying(false);
+      scheduleTimedCue(clip, approxMs);
       fallbackTimer = window.setTimeout(onDone, approxMs);
     }
   };
@@ -410,6 +446,7 @@ export function speakClips(
     if (cancelled) return;
     if (index >= clips.length) {
       setPlaying(false);
+      clearTimedCueTimers();
       activePlayingListener = null;
       options.onComplete?.();
       return;
@@ -419,12 +456,13 @@ export function speakClips(
     options.onClipStart?.(clip, index);
 
     const wordCount = clip.text.split(/\s+/).length;
-    const approxMs = Math.max(1600, Math.min(5400, wordCount * 240));
+    const approxMs = Math.max(1600, Math.min(7200, wordCount * 240));
 
     let finished = false;
     const advance = () => {
       if (finished || cancelled) return;
       finished = true;
+      clearTimedCueTimers();
       if (fallbackTimer !== null) {
         window.clearTimeout(fallbackTimer);
         fallbackTimer = null;
@@ -442,6 +480,7 @@ export function speakClips(
 
     if (options.muted || globalMuted) {
       setPlaying(false);
+      scheduleTimedCue(clip, approxMs);
       fallbackTimer = window.setTimeout(advance, approxMs);
       return;
     }
@@ -455,7 +494,7 @@ export function speakClips(
     if (cancelled || finished) return;
 
     if (!audioUrl) {
-      speakWithBrowserFallback(clip.text, approxMs, advance);
+      speakWithBrowserFallback(clip, approxMs, advance);
       return;
     }
 
@@ -474,6 +513,7 @@ export function speakClips(
           Number.isFinite(audio.duration) && audio.duration > 0
             ? Math.ceil(audio.duration * 1000)
             : approxMs;
+        scheduleTimedCue(clip, durationMs);
         fallbackTimer = window.setTimeout(advance, durationMs + 1800);
       };
 
@@ -485,6 +525,7 @@ export function speakClips(
         if (fallbackTimer !== null) {
           window.clearTimeout(fallbackTimer);
         }
+        scheduleTimedCue(clip, approxMs);
         fallbackTimer = window.setTimeout(advance, approxMs);
       };
 
@@ -499,6 +540,7 @@ export function speakClips(
       if (fallbackTimer !== null) {
         window.clearTimeout(fallbackTimer);
       }
+      scheduleTimedCue(clip, approxMs);
       fallbackTimer = window.setTimeout(advance, approxMs);
     }
   };

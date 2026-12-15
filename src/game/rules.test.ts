@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import {
   GAME_CONSTANTS,
   areAllAreasCompleted,
+  buildAreaRecapCards,
+  buildRecapVoiceClips,
   canSelectArea,
   countCompletedAreas,
   createInitialCompletedAreas,
   createInitialConBalls,
-  createInitialDistanceCards,
   createInitialLeaves,
   createInitialPlatesCakes,
   createInitialScarves,
+  createInitialSortBalls,
   createInitialTrays,
   createMetCakesFromLeaves,
   evaluateStage1,
@@ -18,11 +20,11 @@ import {
   evaluateStage2Leaves,
   evaluateStage2Tray,
   evaluateStage3ConBalls,
-  evaluateStage3Order,
+  evaluateStage3SortBalls,
   getAreaReturnPrompt,
   markAreaCompleted,
   moveScarfToHook,
-  placeDistanceCard,
+  placeSortConBall,
   returnScarfToTable,
   switchRackClearScarves,
 } from './rules';
@@ -160,77 +162,76 @@ test('Stage 2.3: requires 5 cakes on serve plate, 3 in box, 0 on met', () => {
   assert.equal(evaluateStage2Distribution(cakes).isCorrect, true);
 });
 
-test('Stage 3.1: sorting distance cards from near to far requires 2, 4, 7', () => {
-  let cards = createInitialDistanceCards();
+test('Stage 3.1: generates 3 distinct random balls in 0..10 (never pre-sorted) and validates ascending order', () => {
+  // Check across 40 runs (including explicit boundary RNGs) that values are distinct in 0..10 and never pre-sorted ascending
+  const boundaryRngs = [() => 0, () => 0.999999];
+  for (let i = 0; i < 40; i++) {
+    const rng = i < boundaryRngs.length ? boundaryRngs[i] : Math.random;
+    const generated = createInitialSortBalls(rng);
+    assert.equal(generated.length, 3);
+    const values = generated.map((b) => b.value);
+    assert.equal(new Set(values).size, 3);
+    for (const v of values) {
+      assert.ok(v >= 0 && v <= 10 && Number.isInteger(v));
+    }
+    assert.equal(values[0] < values[1] && values[1] < values[2], false);
+    assert.ok(generated.every((b) => b.location === 'source' && b.slotIndex === null));
+  }
+
+  let balls = createInitialSortBalls();
+  const sortedAsc = [...balls].sort((a, b) => a.value - b.value);
+
+  // Incomplete placement -> wrong
+  balls = placeSortConBall(balls, sortedAsc[0].id, 0);
+  assert.equal(evaluateStage3SortBalls(balls).isCorrect, false);
+
+  // Wrong descending/mixed placement -> wrong with exact feedback
+  balls = placeSortConBall(balls, sortedAsc[2].id, 1);
+  balls = placeSortConBall(balls, sortedAsc[1].id, 2);
+  const wrongRes = evaluateStage3SortBalls(balls);
+  assert.equal(wrongRes.isCorrect, false);
+  assert.equal(wrongRes.feedbackText, 'Mình muốn tung quả có số bé trước. Bạn xem lại các số nhé!');
+
+  // Swap slot 1 and slot 2 -> ascending order -> correct!
+  balls = placeSortConBall(balls, sortedAsc[1].id, 1);
+  const okRes = evaluateStage3SortBalls(balls);
+  assert.equal(okRes.isCorrect, true);
+  assert.equal(okRes.feedbackText, 'Cảm ơn bạn! Bây giờ mình sẽ lấy từng quả còn để tung nhé!');
   assert.deepEqual(
-    cards.map((c) => c.value),
-    [4, 7, 2],
+    okRes.orderedBalls?.map((b) => b.value),
+    sortedAsc.map((b) => b.value),
   );
 
-  // Incomplete placement
-  cards = placeDistanceCard(cards, 'card-2', 0);
-  assert.equal(evaluateStage3Order(cards).isCorrect, false);
-
-  // Wrong order: 2, 7, 4
-  cards = placeDistanceCard(cards, 'card-7', 1);
-  cards = placeDistanceCard(cards, 'card-4', 2);
-  assert.equal(evaluateStage3Order(cards).isCorrect, false);
-
-  // Swap board 1 and board 2 by moving card-4 to board 1 -> 2, 4, 7
-  cards = placeDistanceCard(cards, 'card-4', 1);
-  assert.equal(evaluateStage3Order(cards).isCorrect, true);
+  // Returning one to source makes it incomplete again
+  balls = placeSortConBall(balls, sortedAsc[1].id, null);
+  assert.equal(evaluateStage3SortBalls(balls).isCorrect, false);
 });
 
-test('Stage 3.2: 6 reserve + 2 Xuong -> after 2 throws, requires exactly 4 added to Xuong', () => {
+test('Stage 3.2: 5 reserve balls, after 3 throws in Beat 1 requires exactly 3 added (leaving 2 in reserve)', () => {
   let balls = createInitialConBalls();
   assert.equal(balls.filter((b) => b.location === 'reserve').length, GAME_CONSTANTS.RESERVE_CON_COUNT);
-  assert.equal(balls.filter((b) => b.location === 'xuong').length, GAME_CONSTANTS.AUTO_THROWN_CON);
-
-  // Simulate 2 auto-throws -> xuong becomes 0
-  balls = balls.map((b) => (b.location === 'xuong' ? { ...b, location: 'thrown' } : b));
   assert.equal(balls.filter((b) => b.location === 'xuong').length, 0);
 
-  // Add 3 -> wrong
-  let movedCount = 0;
-  balls = balls.map((b) => {
-    if (b.location === 'reserve' && movedCount < 3) {
-      movedCount++;
-      return { ...b, location: 'xuong' };
-    }
-    return b;
-  });
-  const err3 = evaluateStage3ConBalls(balls);
-  assert.equal(err3.isCorrect, false);
+  // Add 2 -> wrong
+  balls = balls.map((b, i) => (i < 2 ? { ...b, location: 'xuong' } : b));
+  const err2 = evaluateStage3ConBalls(balls);
+  assert.equal(err2.isCorrect, false);
   assert.equal(
-    err3.feedbackText,
-    'Mình được tung 6 lần, đã tung 2 lần rồi. Mình còn được tung mấy lần nữa? Bạn sửa lại số quả còn đã lấy nhé!',
+    err2.feedbackText,
+    'Mình được tung sáu quả còn và đã tung ba quả rồi. Bạn xem mình được tung thêm mấy quả nữa nhé!',
   );
 
-  // Add 5 -> wrong (not capped at 4)
-  movedCount = 0;
-  balls = balls.map((b) => {
-    if (b.location === 'thrown') return b;
-    if (movedCount < 5) {
-      movedCount++;
-      return { ...b, location: 'xuong' };
-    }
-    return { ...b, location: 'reserve' };
-  });
+  // Add all 5 -> wrong (not capped at 3!)
+  balls = balls.map((b) => ({ ...b, location: 'xuong' }));
   assert.equal(evaluateStage3ConBalls(balls).isCorrect, false);
 
-  // Exactly 4 beside Xuong, 2 remaining in reserve -> correct!
-  movedCount = 0;
-  balls = balls.map((b) => {
-    if (b.location === 'thrown') return b;
-    if (movedCount < 4) {
-      movedCount++;
-      return { ...b, location: 'xuong' };
-    }
-    return { ...b, location: 'reserve' };
-  });
-  assert.equal(balls.filter((b) => b.location === 'xuong').length, 4);
+  // Exactly 3 added to zone, 2 remaining in reserve -> correct!
+  balls = balls.map((b, i) => (i < 3 ? { ...b, location: 'xuong' } : { ...b, location: 'reserve' }));
+  assert.equal(balls.filter((b) => b.location === 'xuong').length, 3);
   assert.equal(balls.filter((b) => b.location === 'reserve').length, 2);
-  assert.equal(evaluateStage3ConBalls(balls).isCorrect, true);
+  const okRes = evaluateStage3ConBalls(balls);
+  assert.equal(okRes.isCorrect, true);
+  assert.equal(okRes.feedbackText, 'Đủ rồi! Mình chơi tiếp nhé!');
 });
 
 test('Panorama: tracks independent area completion in any order and triggers final return only after all 3', () => {
@@ -280,35 +281,129 @@ test('Festival script leads from Hoa Ban to festival before invite, keeps AREA_T
   assert.equal(VOICE_SCRIPTS.AREA_TOUR[0].highlightCue, 'area-khan-pieu');
   assert.equal(VOICE_SCRIPTS.AREA_TOUR[1].highlightCue, 'area-banh-giay');
   assert.equal(VOICE_SCRIPTS.AREA_TOUR[2].highlightCue, 'area-tung-con');
+  assert.equal(
+    VOICE_SCRIPTS.CHOOSE_AREA_NEXT[0].text,
+    'Chúng mình đi đâu tiếp theo nhỉ? Bạn chọn nơi bạn muốn đến nhé!',
+  );
 
   // 3. Stage entry greetings match spec
   assert.match(VOICE_SCRIPTS.STAGE_1_INTRO[0].text, /Đến gian hàng khăn piêu rồi!/);
   assert.match(VOICE_SCRIPTS.STAGE_2_1_INTRO[0].text, /Đến gian hàng bánh giầy rồi!/);
   assert.match(VOICE_SCRIPTS.STAGE_3_1_INTRO[0].text, /Đến sân tung còn rồi!/);
 
-  // 4. Stage 3.2 exact subtraction prompt without removed sentences
-  assert.equal(
-    VOICE_SCRIPTS.STAGE_3_2_START[0].text,
-    'Mình được tung còn 6 lần. Bạn xem mình chơi nhé!',
+  // 4. Stage 2.2 & Stage 3 exact Math questions and task prompts
+  assert.deepEqual(
+    VOICE_SCRIPTS.STAGE_2_2_INTRO.map((c) => c.text),
+    [
+      'Bánh giầy được làm từ gạo nếp đấy! Mình muốn bày hết bánh ở hai đĩa lên mẹt này.',
+      'Cả hai đĩa có tất cả bao nhiêu chiếc bánh nhỉ?',
+      'Mỗi chiếc bánh cần một miếng lá chuối. Bạn kéo vừa đủ lá chuối vào mẹt để lót hết số bánh nhé!',
+    ],
   );
   assert.equal(
-    VOICE_SCRIPTS.STAGE_3_2_ASK[0].text,
-    'Mình được tung 6 lần, đã tung 2 lần rồi. Mình còn được tung mấy lần nữa nhỉ?',
+    VOICE_SCRIPTS.STAGE_3_1_INTRO[0].text,
+    'Đến sân tung còn rồi! Mình sẽ thử tung quả còn qua chiếc vòng trên cao nhé!',
   );
   assert.equal(
-    VOICE_SCRIPTS.STAGE_3_2_ASK[1].text,
-    'Bạn lấy thêm quả còn để mình chơi tiếp nhé!',
+    VOICE_SCRIPTS.STAGE_3_1_TASK[0].text,
+    'Mình có ba quả còn để chơi trước, mỗi quả có một số riêng. Bạn giúp mình xếp ba quả còn thành một hàng ở đây, từ số bé đến số lớn, để mình tung lần lượt nhé!',
+  );
+  assert.equal(VOICE_SCRIPTS.STAGE_3_1_TASK[0].timedCue?.cue, 'con-zone');
+  assert.deepEqual(
+    VOICE_SCRIPTS.STAGE_3_2_ASK.map((c) => c.text),
+    [
+      'Mình được tung tất cả sáu quả còn. Mình đã tung ba quả rồi. Mình được tung thêm mấy quả nữa nhỉ? Bạn lấy vừa đủ quả còn cho mình chơi tiếp nhé!',
+    ],
+  );
+  assert.equal(VOICE_SCRIPTS.STAGE_3_2_ASK[0].timedCue?.cue, 'con-zone');
+  assert.equal(
+    VOICE_SCRIPTS.STAGE_3_2_PLACE_HINT[0].text,
+    'Bạn kéo quả còn vào chỗ này nhé!',
+  );
+  assert.equal(
+    VOICE_SCRIPTS.STAGE_3_SUCCESS[0].text,
+    'Chơi tung còn vui quá! Cảm ơn bạn đã giúp mình chuẩn bị quả còn nhé!',
   );
 
-  // 5. Never use "vừa đủ", "mỗi lần tung cần một quả còn", or "mỗi chỗ 2 lần"
+  // 5. Never include outdated Stage 3 phrases or "lần" throw-count units
   const allTexts = [
     ...Object.values(VOICE_SCRIPTS).flatMap((clips) => clips.map((c) => c.text)),
     ...Object.values(FEEDBACK_MESSAGES),
   ];
   for (const text of allTexts) {
-    assert.equal(text.toLowerCase().includes('vừa đủ'), false);
     assert.equal(text.toLowerCase().includes('mỗi lần tung cần một quả còn'), false);
     assert.equal(text.toLowerCase().includes('mỗi chỗ 2 lần'), false);
+    assert.equal(/\d+\s*lần|mấy\s+lần|sáu\s+lần|ba\s+lần/i.test(text), false);
   }
 });
+
+test('Knowledge Recap: builds exact cards, round-specific data, and voice sequences for all 3 areas', () => {
+  // Area 1: Khăn piêu -> 1 card preserving exact hung scarf colors
+  let scarves = createInitialScarves();
+  scarves = moveScarfToHook(scarves, 'scarf-3', 'rack-4', 0);
+  scarves = moveScarfToHook(scarves, 'scarf-1', 'rack-4', 1);
+  scarves = moveScarfToHook(scarves, 'scarf-4', 'rack-4', 2);
+  scarves = moveScarfToHook(scarves, 'scarf-2', 'rack-4', 3);
+
+  const area1Cards = buildAreaRecapCards('khan-pieu', { scarves });
+  assert.equal(area1Cards.length, 1);
+  assert.equal(area1Cards[0].title, 'So sánh số lượng');
+  assert.equal(area1Cards[0].mathSummary, 'Số khăn bằng số ô.');
+  assert.deepEqual(area1Cards[0].illustration, {
+    kind: 'khan-pieu-equal',
+    hungColorIndices: [2, 0, 3, 1],
+  });
+  assert.deepEqual(
+    buildRecapVoiceClips(area1Cards).map((c) => c.text),
+    [
+      'Bạn vừa dùng Toán để giúp mình đấy! Cùng xem lại nhé!',
+      'Có bốn chiếc khăn và bốn ô. Mỗi ô treo một chiếc khăn, nên số khăn bằng số ô. Đó là so sánh số lượng!',
+    ],
+  );
+
+  // Area 2: Bánh giầy -> 3 cards (Số 0, Phép cộng, Tách và gộp số)
+  const area2Cards = buildAreaRecapCards('banh-giay');
+  assert.equal(area2Cards.length, 3);
+  assert.deepEqual(
+    area2Cards.map((c) => [c.title, c.mathSummary]),
+    [
+      ['Số 0', '0'],
+      ['Phép cộng', '2 + 6 = 8'],
+      ['Tách và gộp số', '8 gồm 5 và 3'],
+    ],
+  );
+  assert.deepEqual(
+    buildRecapVoiceClips(area2Cards, { includeOpening: false }).map((c) => c.text),
+    [
+      'Số không cho biết trong mẹt không có chiếc bánh nào.',
+      'Hai cộng sáu bằng tám. Có tất cả tám chiếc bánh, nên mình cần tám miếng lá chuối để lót bánh.',
+      'Tám chiếc bánh được tách thành năm chiếc và ba chiếc. Năm và ba gộp lại thành tám.',
+    ],
+  );
+
+  // Area 3: Sân tung còn -> 2 cards using dynamic sorted numbers & 6 - 3 = 3
+  const customSortBalls = [
+    { id: 's1', value: 9, colorVariant: 0, location: 'thrown' as const, slotIndex: 1 as const, homeIndex: 0 as const },
+    { id: 's2', value: 4, colorVariant: 1, location: 'thrown' as const, slotIndex: 0 as const, homeIndex: 1 as const },
+    { id: 's3', value: 10, colorVariant: 2, location: 'thrown' as const, slotIndex: 2 as const, homeIndex: 2 as const },
+  ];
+  const conBalls = createInitialConBalls().map((b, i) =>
+    i < 3 ? { ...b, location: 'thrown' as const } : b,
+  );
+  const area3Cards = buildAreaRecapCards('tung-con', { sortBalls: customSortBalls, conBalls });
+  assert.equal(area3Cards.length, 2);
+  assert.equal(area3Cards[0].title, 'Xếp thứ tự các số');
+  assert.equal(area3Cards[0].mathSummary, '4 < 9 < 10');
+  assert.equal(area3Cards[1].title, 'Phép trừ');
+  assert.equal(area3Cards[1].mathSummary, '6 − 3 = 3');
+  assert.deepEqual(
+    buildRecapVoiceClips(area3Cards).map((c) => c.text),
+    [
+      'Bạn vừa dùng Toán để giúp mình đấy! Cùng xem lại nhé!',
+      'Bạn đã xếp các quả còn từ số bé đến số lớn. Đó là xếp thứ tự các số!',
+      'Mình được tung sáu quả, đã tung ba quả. Sáu trừ ba bằng ba, nên mình được tung thêm ba quả.',
+    ],
+  );
+});
+
 

@@ -1,16 +1,17 @@
-import { FEEDBACK_MESSAGES } from './voiceData';
+import { FEEDBACK_MESSAGES, VOICE_SCRIPTS, type VoiceClip } from './voiceData';
 import type {
   AreaId,
   BambooTray,
   CakeItem,
   CompletedAreas,
   ConBallItem,
-  DistanceCardItem,
   EvaluationResult,
   LeafItem,
   RackConfig,
   RackId,
+  RecapCardData,
   ScarfItem,
+  SortConBallItem,
   TrayId,
 } from './types';
 
@@ -29,11 +30,10 @@ export const GAME_CONSTANTS = {
   REQUIRED_LEAVES: 8,
   SERVE_PLATE_TARGET: 5,
   BOX_TARGET: 3,
-  CORRECT_DISTANCE_ORDER: [2, 4, 7] as const,
   TOTAL_CON_THROWS: 6,
-  AUTO_THROWN_CON: 2,
-  RESERVE_CON_COUNT: 6,
-  REQUIRED_ADDED_CON: 4,
+  AUTO_THROWN_CON: 3,
+  RESERVE_CON_COUNT: 5,
+  REQUIRED_ADDED_CON: 3,
 };
 
 export const RACK_CONFIGS: RackConfig[] = [
@@ -183,46 +183,45 @@ export function createMetCakesFromLeaves(leaves: LeafItem[]): CakeItem[] {
   }));
 }
 
-export function createInitialDistanceCards(): DistanceCardItem[] {
-  return [
-    { id: 'card-4', value: 4, boardIndex: null },
-    { id: 'card-7', value: 7, boardIndex: null },
-    { id: 'card-2', value: 2, boardIndex: null },
-  ];
+export function createInitialSortBalls(rng: () => number = Math.random): SortConBallItem[] {
+  const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const values = [pool[0], pool[1], pool[2]];
+  // Never start already sorted from smallest to largest
+  if (values[0] < values[1] && values[1] < values[2]) {
+    [values[0], values[1]] = [values[1], values[0]];
+  }
+
+  return values.map((value, idx) => ({
+    id: `sort-con-${idx + 1}`,
+    value,
+    colorVariant: idx % 4,
+    location: 'source',
+    slotIndex: null,
+    homeIndex: idx as 0 | 1 | 2,
+  }));
 }
 
 export function createInitialConBalls(): ConBallItem[] {
-  // 6 in reserve on left ground, 2 beside Xuong in the oval ground zone
+  // 5 unnumbered reserve quả còn neatly placed on the left sandy ground
   const reserveCoords = [
-    { x: 18, y: 30 },
-    { x: 49, y: 26 },
-    { x: 80, y: 30 },
-    { x: 22, y: 70 },
-    { x: 52, y: 72 },
-    { x: 82, y: 70 },
-  ];
-  const xuongCoords = [
-    { x: 34, y: 50 },
-    { x: 66, y: 52 },
+    { x: 20, y: 28 },
+    { x: 52, y: 24 },
+    { x: 82, y: 28 },
+    { x: 34, y: 73 },
+    { x: 68, y: 73 },
   ];
 
-  const reserve: ConBallItem[] = reserveCoords.map((pos, idx) => ({
+  return reserveCoords.map((pos, idx) => ({
     id: `con-reserve-${idx + 1}`,
-    colorVariant: idx % 4,
+    colorVariant: (idx + 3) % 4,
     location: 'reserve',
     x: pos.x,
     y: pos.y,
   }));
-
-  const xuong: ConBallItem[] = xuongCoords.map((pos, idx) => ({
-    id: `con-xuong-${idx + 1}`,
-    colorVariant: (idx + 2) % 4,
-    location: 'xuong',
-    x: pos.x,
-    y: pos.y,
-  }));
-
-  return [...reserve, ...xuong];
 }
 
 // --- Pure Evaluation Functions ---
@@ -347,12 +346,14 @@ export function evaluateStage2Distribution(cakes: CakeItem[]): EvaluationResult 
   };
 }
 
-export function evaluateStage3Order(cards: DistanceCardItem[]): EvaluationResult {
-  const board0 = cards.find((c) => c.boardIndex === 0);
-  const board1 = cards.find((c) => c.boardIndex === 1);
-  const board2 = cards.find((c) => c.boardIndex === 2);
+export function evaluateStage3SortBalls(
+  balls: SortConBallItem[],
+): EvaluationResult & { orderedBalls?: SortConBallItem[] } {
+  const slot0 = balls.find((b) => b.location === 'zone' && b.slotIndex === 0);
+  const slot1 = balls.find((b) => b.location === 'zone' && b.slotIndex === 1);
+  const slot2 = balls.find((b) => b.location === 'zone' && b.slotIndex === 2);
 
-  if (!board0 || !board1 || !board2) {
+  if (!slot0 || !slot1 || !slot2) {
     return {
       isCorrect: false,
       feedbackText: FEEDBACK_MESSAGES.STAGE_3_1_WRONG,
@@ -360,12 +361,12 @@ export function evaluateStage3Order(cards: DistanceCardItem[]): EvaluationResult
     };
   }
 
-  const [e0, e1, e2] = GAME_CONSTANTS.CORRECT_DISTANCE_ORDER;
-  if (board0.value === e0 && board1.value === e1 && board2.value === e2) {
+  if (slot0.value < slot1.value && slot1.value < slot2.value) {
     return {
       isCorrect: true,
-      feedbackText: 'Đúng rồi! Chúng mình thử tung còn từ chỗ gần cột đến chỗ xa cột nhé!',
+      feedbackText: 'Cảm ơn bạn! Bây giờ mình sẽ lấy từng quả còn để tung nhé!',
       feedbackVoiceId: 's31-ok',
+      orderedBalls: [slot0, slot1, slot2],
     };
   }
 
@@ -381,7 +382,7 @@ export function evaluateStage3ConBalls(balls: ConBallItem[]): EvaluationResult {
   if (xuongCount === GAME_CONSTANTS.REQUIRED_ADDED_CON) {
     return {
       isCorrect: true,
-      feedbackText: 'Đủ quả còn rồi! Xem mình tung tiếp nhé!',
+      feedbackText: 'Đủ rồi! Mình chơi tiếp nhé!',
       feedbackVoiceId: 's32-ok',
     };
   }
@@ -429,31 +430,169 @@ export function switchRackClearScarves(scarves: ScarfItem[]): ScarfItem[] {
 }
 
 /**
- * Helper to place or swap a distance card on a board (0, 1, 2) or return it to dock (null).
+ * Helper to place or swap a numbered Quả Còn on ground slot (0, 1, 2) or return it to bottom ground (null).
  */
-export function placeDistanceCard(
-  cards: DistanceCardItem[],
-  cardId: string,
-  targetBoardIndex: number | null,
-): DistanceCardItem[] {
-  const dragged = cards.find((c) => c.id === cardId);
-  if (!dragged) return cards;
+export function placeSortConBall(
+  balls: SortConBallItem[],
+  ballId: string,
+  targetSlotIndex: 0 | 1 | 2 | null,
+): SortConBallItem[] {
+  const dragged = balls.find((b) => b.id === ballId);
+  if (!dragged || dragged.location === 'thrown') return balls;
 
-  if (targetBoardIndex === null) {
-    return cards.map((c) => (c.id === cardId ? { ...c, boardIndex: null } : c));
+  if (targetSlotIndex === null) {
+    return balls.map((b) =>
+      b.id === ballId ? { ...b, location: 'source', slotIndex: null } : b,
+    );
   }
 
-  const occupant = cards.find((c) => c.id !== cardId && c.boardIndex === targetBoardIndex);
-  const previousBoardIndex = dragged.boardIndex;
+  const occupant = balls.find(
+    (b) => b.id !== ballId && b.location === 'zone' && b.slotIndex === targetSlotIndex,
+  );
+  const previousLocation = dragged.location;
+  const previousSlot = dragged.slotIndex;
 
-  return cards.map((c) => {
-    if (c.id === cardId) {
-      return { ...c, boardIndex: targetBoardIndex };
+  return balls.map((b) => {
+    if (b.id === ballId) {
+      return { ...b, location: 'zone', slotIndex: targetSlotIndex };
     }
-    if (occupant && c.id === occupant.id) {
-      // Swap with dragged card's previous slot (or send back to dock if dragged came from dock)
-      return { ...c, boardIndex: previousBoardIndex };
+    if (occupant && b.id === occupant.id) {
+      return previousLocation === 'zone' && previousSlot !== null
+        ? { ...b, location: 'zone', slotIndex: previousSlot }
+        : { ...b, location: 'source', slotIndex: null };
     }
-    return c;
+    return b;
   });
 }
+
+export interface AreaRecapRoundData {
+  scarves?: ScarfItem[];
+  sortBalls?: SortConBallItem[];
+  conBalls?: ConBallItem[];
+}
+
+export function buildAreaRecapCards(
+  area: AreaId,
+  roundData: AreaRecapRoundData = {},
+): RecapCardData[] {
+  if (area === 'khan-pieu') {
+    const scarves = roundData.scarves ?? [];
+    const hungOrdered = [0, 1, 2, 3].map((slotIdx) => {
+      const match = scarves.find(
+        (s) => s.location === 'rack' && s.rackId === GAME_CONSTANTS.CORRECT_RACK && s.hookIndex === slotIdx,
+      );
+      return match?.colorIndex ?? slotIdx;
+    });
+
+    return [
+      {
+        id: 'recap-khan-pieu-equal',
+        title: 'So sánh số lượng',
+        mathSummary: 'Số khăn bằng số ô.',
+        voice: VOICE_SCRIPTS.RECAP_KHAN_PIEU[0],
+        illustration: {
+          kind: 'khan-pieu-equal',
+          hungColorIndices: hungOrdered,
+        },
+      },
+    ];
+  }
+
+  if (area === 'banh-giay') {
+    return [
+      {
+        id: 'recap-banh-giay-zero',
+        title: 'Số 0',
+        mathSummary: '0',
+        voice: VOICE_SCRIPTS.RECAP_BANH_GIAY[0],
+        illustration: {
+          kind: 'banh-giay-zero',
+        },
+      },
+      {
+        id: 'recap-banh-giay-add',
+        title: 'Phép cộng',
+        mathSummary: `${GAME_CONSTANTS.LEFT_PLATE_CAKES} + ${GAME_CONSTANTS.RIGHT_PLATE_CAKES} = ${GAME_CONSTANTS.TOTAL_CAKES}`,
+        voice: VOICE_SCRIPTS.RECAP_BANH_GIAY[1],
+        illustration: {
+          kind: 'banh-giay-add',
+          leftCount: GAME_CONSTANTS.LEFT_PLATE_CAKES,
+          rightCount: GAME_CONSTANTS.RIGHT_PLATE_CAKES,
+          totalCount: GAME_CONSTANTS.TOTAL_CAKES,
+        },
+      },
+      {
+        id: 'recap-banh-giay-split',
+        title: 'Tách và gộp số',
+        mathSummary: `${GAME_CONSTANTS.TOTAL_CAKES} gồm ${GAME_CONSTANTS.SERVE_PLATE_TARGET} và ${GAME_CONSTANTS.BOX_TARGET}`,
+        voice: VOICE_SCRIPTS.RECAP_BANH_GIAY[2],
+        illustration: {
+          kind: 'banh-giay-split',
+          totalCount: GAME_CONSTANTS.TOTAL_CAKES,
+          plateCount: GAME_CONSTANTS.SERVE_PLATE_TARGET,
+          boxCount: GAME_CONSTANTS.BOX_TARGET,
+        },
+      },
+    ];
+  }
+
+  const sortBalls = roundData.sortBalls ?? [];
+  const orderedBalls = [...sortBalls]
+    .sort((a, b) => a.value - b.value)
+    .map((b) => ({ value: b.value, colorVariant: b.colorVariant }));
+
+  const fallbackOrder = orderedBalls.length === 3
+    ? orderedBalls
+    : [
+        { value: 2, colorVariant: 0 },
+        { value: 5, colorVariant: 1 },
+        { value: 8, colorVariant: 2 },
+      ];
+
+  const conBalls = roundData.conBalls ?? [];
+  const addedVariants = conBalls
+    .filter((b) => b.location === 'xuong' || b.location === 'thrown')
+    .slice(0, GAME_CONSTANTS.REQUIRED_ADDED_CON)
+    .map((b) => b.colorVariant);
+
+  return [
+    {
+      id: 'recap-tung-con-order',
+      title: 'Xếp thứ tự các số',
+      mathSummary: `${fallbackOrder[0].value} < ${fallbackOrder[1].value} < ${fallbackOrder[2].value}`,
+      voice: VOICE_SCRIPTS.RECAP_TUNG_CON[0],
+      illustration: {
+        kind: 'tung-con-order',
+        orderedBalls: fallbackOrder,
+      },
+    },
+    {
+      id: 'recap-tung-con-subtract',
+      title: 'Phép trừ',
+      mathSummary: `${GAME_CONSTANTS.TOTAL_CON_THROWS} − ${GAME_CONSTANTS.AUTO_THROWN_CON} = ${GAME_CONSTANTS.REQUIRED_ADDED_CON}`,
+      voice: VOICE_SCRIPTS.RECAP_TUNG_CON[1],
+      illustration: {
+        kind: 'tung-con-subtract',
+        totalCount: GAME_CONSTANTS.TOTAL_CON_THROWS,
+        thrownCount: GAME_CONSTANTS.AUTO_THROWN_CON,
+        addedCount: GAME_CONSTANTS.REQUIRED_ADDED_CON,
+        thrownVariants: fallbackOrder.map((b) => b.colorVariant),
+        addedVariants: addedVariants.length === GAME_CONSTANTS.REQUIRED_ADDED_CON ? addedVariants : [3, 0, 1],
+      },
+    },
+  ];
+}
+
+export function buildRecapVoiceClips(
+  cards: RecapCardData[],
+  options: { includeOpening?: boolean } = {},
+): VoiceClip[] {
+  const { includeOpening = true } = options;
+  const cardClips: VoiceClip[] = cards.map((card) => ({
+    id: card.voice.id,
+    text: card.voice.text,
+  }));
+  if (!includeOpening) return cardClips;
+  return [...VOICE_SCRIPTS.RECAP_OPEN, ...cardClips];
+}
+

@@ -108,10 +108,16 @@ export type XuongPose =
   | 'throw';
 
 /** Miniature stitched Quả Còn held in Xương's hand during pickup / wind-up throw */
-const HeldConBallGraphic: React.FC<{ variant: number; x: number; y: number }> = ({
+const HeldConBallGraphic: React.FC<{
+  variant: number;
+  x: number;
+  y: number;
+  numberBadge?: number | null;
+}> = ({
   variant,
   x,
   y,
+  numberBadge = null,
 }) => {
   const [c1, c2, c3, c4] = CON_COLORS[variant % CON_COLORS.length];
   return (
@@ -125,7 +131,24 @@ const HeldConBallGraphic: React.FC<{ variant: number; x: number; y: number }> = 
       <polygon points="0,-16 -20,6 0,6" fill={c2} stroke="#1E293B" strokeWidth="1.5" />
       <polygon points="-20,6 0,6 0,26" fill={c3} stroke="#1E293B" strokeWidth="1.5" />
       <polygon points="20,6 0,6 0,26" fill={c4} stroke="#1E293B" strokeWidth="1.5" />
-      <circle cx="0" cy="6" r="4.8" fill="#FFFBEB" stroke="#1E293B" strokeWidth="1.5" />
+      {numberBadge !== null && numberBadge !== undefined ? (
+        <g>
+          <circle cx="0" cy="6" r="14.5" fill="#FFFBEB" stroke="#1E293B" strokeWidth="2.4" />
+          <text
+            x="0"
+            y="6.5"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize="18"
+            fontWeight="800"
+            fill="#0F172A"
+          >
+            {numberBadge}
+          </text>
+        </g>
+      ) : (
+        <circle cx="0" cy="6" r="4.8" fill="#FFFBEB" stroke="#1E293B" strokeWidth="1.5" />
+      )}
     </g>
   );
 };
@@ -136,7 +159,8 @@ const XuongArm: React.FC<{
   pose: XuongPose;
   isSpeaking: boolean;
   heldBallVariant?: number | null;
-}> = ({ side, pose, isSpeaking, heldBallVariant = null }) => {
+  heldBallNumber?: number | null;
+}> = ({ side, pose, isSpeaking, heldBallVariant = null, heldBallNumber = null }) => {
   // Coordinates anchored in 587x752 viewBox matching image_5cfb361c.png (~70px forearm from cuff to wrist)
   if (side === 'left') {
     // Viewer-left arm (inner side facing festival activities)
@@ -206,7 +230,7 @@ const XuongArm: React.FC<{
             strokeLinecap="round"
           />
           {heldBallVariant !== null && heldBallVariant !== undefined && (
-            <HeldConBallGraphic variant={heldBallVariant} x={186} y={436} />
+            <HeldConBallGraphic variant={heldBallVariant} x={186} y={436} numberBadge={heldBallNumber} />
           )}
           <ellipse cx="194" cy="425" rx="12.5" ry="13.5" fill="#FFE3CE" />
           <path d="M187 434 L183 445 M193 436 L191 447 M200 434 L200 444" stroke="#FFE3CE" strokeWidth="5.8" strokeLinecap="round" fill="none" />
@@ -231,7 +255,7 @@ const XuongArm: React.FC<{
             strokeLinecap="round"
           />
           {heldBallVariant !== null && heldBallVariant !== undefined && (
-            <HeldConBallGraphic variant={heldBallVariant} x={162} y={335} />
+            <HeldConBallGraphic variant={heldBallVariant} x={162} y={335} numberBadge={heldBallNumber} />
           )}
           <ellipse cx="171" cy="340" rx="12.5" ry="12.5" fill="#FFE3CE" />
           <path d="M163 335 L155 330 M162 342 L154 340" stroke="#FFE3CE" strokeWidth="5.8" strokeLinecap="round" fill="none" />
@@ -256,7 +280,7 @@ const XuongArm: React.FC<{
             strokeLinecap="round"
           />
           {heldBallVariant !== null && heldBallVariant !== undefined && (
-            <HeldConBallGraphic variant={heldBallVariant} x={160} y={258} />
+            <HeldConBallGraphic variant={heldBallVariant} x={160} y={258} numberBadge={heldBallNumber} />
           )}
           <ellipse cx="170" cy="262" rx="13" ry="13" fill="#FFE3CE" />
           <path d="M162 254 L156 242 M169 251 L167 238 M176 253 L178 241" stroke="#FFE3CE" strokeWidth="6" strokeLinecap="round" fill="none" />
@@ -408,6 +432,7 @@ export const XuongCharacter: React.FC<{
   className?: string;
   pose?: XuongPose;
   heldBallVariant?: number | null;
+  heldBallNumber?: number | null;
   celebrate?: boolean;
   isSpeaking?: boolean;
   isWalking?: boolean;
@@ -416,6 +441,7 @@ export const XuongCharacter: React.FC<{
   className = '',
   pose,
   heldBallVariant = null,
+  heldBallNumber = null,
   celebrate = false,
   isSpeaking = false,
   isWalking = false,
@@ -488,6 +514,7 @@ export const XuongCharacter: React.FC<{
           pose={resolvedPose}
           isSpeaking={isSpeaking}
           heldBallVariant={heldBallVariant}
+          heldBallNumber={heldBallNumber}
         />
         <XuongArm side="right" pose={resolvedPose} isSpeaking={isSpeaking} />
 
@@ -1208,58 +1235,224 @@ export const ServePlateSvg: React.FC<{
   </svg>
 );
 
-/** Preservation Storage Box (Hộp bảo quản) — open or closed lid with tight outline highlight */
+/** Traditional wooden & woven-bamboo Preservation Box (Hộp bảo quản bánh) in 3/4 tabletop perspective */
 export const StorageBoxSvg: React.FC<{
   isClosed: boolean;
   highlight?: boolean;
   className?: string;
-}> = ({ isClosed, highlight = false, className = 'w-full h-full' }) => (
-  <svg viewBox="0 0 220 175" className={className} aria-hidden="true">
-    {/* Grounded contact shadow on wooden table */}
-    <ellipse cx="110" cy="153" rx="86" ry="15" fill="#451A03" opacity="0.22" />
+}> = ({ isClosed, highlight = false, className = 'w-full h-full' }) => {
+  const uid = useId().replace(/:/g, '');
+  const wallGradId = `boxWall-${uid}`;
+  const lidGradId = `boxLid-${uid}`;
+  const floorClipId = `boxFloor-${uid}`;
+  const lidPanelClipId = `boxLidPanel-${uid}`;
 
-    {/* Tight highlight hugging the box silhouette */}
-    {highlight && (
-      <polygon
-        points={
-          isClosed
-            ? '20,54 200,54 194,124 186,156 34,156 26,124'
-            : '42,10 178,10 194,58 186,156 34,156 26,58'
-        }
-        fill="#38BDF8"
-        fillOpacity="0.14"
-        stroke="#0EA5E9"
-        strokeWidth="4.5"
+  return (
+    <svg viewBox="0 0 220 175" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={wallGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#BA6522" />
+          <stop offset="65%" stopColor="#9C4D15" />
+          <stop offset="100%" stopColor="#7C3A10" />
+        </linearGradient>
+        <linearGradient id={lidGradId} x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stopColor="#F7D378" />
+          <stop offset="55%" stopColor="#E2A03D" />
+          <stop offset="100%" stopColor="#BE6E1D" />
+        </linearGradient>
+        <clipPath id={floorClipId}>
+          <path d="M 38 64 Q 38 58 45 58 L 175 58 Q 182 58 182 64 L 188 112 Q 189 119 181 119 L 39 119 Q 31 119 32 112 Z" />
+        </clipPath>
+        <clipPath id={lidPanelClipId}>
+          <path d="M 38 58 Q 38 54 44 54 L 176 54 Q 182 54 182 58 L 187 96 Q 188 101 182 101 L 38 101 Q 32 101 33 96 Z" />
+        </clipPath>
+      </defs>
+
+      {/* Soft grounded contact shadow on wooden table */}
+      <path
+        d="M 22 146 Q 22 157 110 157 Q 198 157 198 146 L 194 139 L 26 139 Z"
+        fill="#451A03"
+        opacity="0.24"
+      />
+
+      {/* Tight silhouette highlight matching open or closed state */}
+      {highlight && (
+        <path
+          d={
+            isClosed
+              ? 'M 28 45 Q 28 38 38 38 L 182 38 Q 192 38 192 45 L 203 102 Q 204 111 196 114 L 192 145 Q 191 154 180 154 L 40 154 Q 29 154 28 145 L 24 114 Q 16 111 17 102 Z'
+              : 'M 36 22 Q 36 15 45 15 L 175 15 Q 184 15 184 22 L 188 49 Q 193 52 194 60 L 200 112 L 192 145 Q 191 154 180 154 L 40 154 Q 29 154 28 145 L 20 112 L 26 60 Q 27 52 32 49 Z'
+          }
+          fill="#38BDF8"
+          fillOpacity="0.14"
+          stroke="#0EA5E9"
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
+      )}
+
+      {/* OPEN STATE: compact hinged lid angled naturally behind the back rim */}
+      {!isClosed && (
+        <g>
+          {/* Outer rim of angled open lid */}
+          <path
+            d="M 39 24 Q 39 18 46 18 L 174 18 Q 181 18 181 24 L 186 52 L 34 52 Z"
+            fill="#9E5218"
+            stroke="#6F340E"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Inner lid wooden frame */}
+          <path
+            d="M 43 27 Q 43 23 48 23 L 172 23 Q 177 23 177 27 L 181 49 L 39 49 Z"
+            fill="#C9762C"
+          />
+          {/* Recessed lid woven bamboo lining (warm muted tone so it stays behind the tray) */}
+          <path
+            d="M 48 30 Q 48 27 52 27 L 168 27 Q 172 27 172 30 L 175 47 L 45 47 Z"
+            fill="#EED086"
+          />
+          <g stroke="#C6892C" strokeWidth="1.2" opacity="0.32" fill="none">
+            <line x1="47" y1="35" x2="173" y2="35" />
+            <line x1="46" y1="42" x2="174" y2="42" />
+          </g>
+          {/* Subtle inner rim shadow along hinge crease */}
+          <rect x="38" y="45" width="144" height="5" fill="#7C3A10" opacity="0.26" />
+        </g>
+      )}
+
+      {/* BOX BASE BODY (rounded 3/4 trapezoid resting stably on wooden table) */}
+      {/* Outer upper wood rim */}
+      <path
+        d="M 29 56 Q 29 48 39 48 L 181 48 Q 191 48 191 56 L 198 112 Q 199 122 189 124 L 31 124 Q 21 122 22 112 Z"
+        fill="#D58235"
+        stroke="#6F340E"
+        strokeWidth="2.2"
         strokeLinejoin="round"
       />
-    )}
+      {/* Rim top highlight bevel */}
+      <path
+        d="M 39 50 L 181 50"
+        stroke="#F6D58E"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
 
-    {/* Back hinged lid when OPEN */}
-    {!isClosed && (
-      <g>
-        <polygon points="32,58 188,58 176,14 44,14" fill="#FDE68A" stroke="#92400E" strokeWidth="2.5" strokeLinejoin="round" />
-        <polygon points="44,48 176,48 168,22 52,22" fill="#FEF3C7" />
-      </g>
-    )}
+      {/* Recessed interior cavity when open */}
+      {!isClosed && (
+        <g>
+          {/* Inner depth walls */}
+          <path
+            d="M 36 58 Q 36 54 42 54 L 178 54 Q 184 54 184 58 L 190 112 Q 191 119 183 119 L 37 119 Q 29 119 30 112 Z"
+            fill="#8C4414"
+          />
+          {/* Sunlit woven bamboo inner bottom bed (matching BambooMetSvg) */}
+          <g clipPath={`url(#${floorClipId})`}>
+            <rect x="28" y="56" width="164" height="66" fill="#F4D382" />
+            {/* Shaded back inner wall drop */}
+            <path d="M 32 58 L 188 58 L 186 71 L 34 71 Z" fill="#C48332" opacity="0.45" />
+            <path d="M 32 58 L 43 69 L 38 119 L 29 119 Z" fill="#A86520" opacity="0.28" />
+            <path d="M 188 58 L 177 69 L 182 119 L 191 119 Z" fill="#A86520" opacity="0.28" />
+            {/* Subtle bamboo mat weave */}
+            <g stroke="#C98B2B" strokeWidth="1.3" opacity="0.34" fill="none">
+              {[74, 84, 94, 104, 113].map((y) => (
+                <line key={`bh-${y}`} x1="32" y1={y} x2="188" y2={y} />
+              ))}
+              {[-10, 10, 30, 50, 70, 90, 110, 130, 150, 170].map((x) => (
+                <line key={`bd1-${x}`} x1={x} y1="62" x2={x + 36} y2="122" />
+              ))}
+              {[25, 45, 65, 85, 105, 125, 145, 165, 185, 205].map((x) => (
+                <line key={`bd2-${x}`} x1={x} y1="62" x2={x - 36} y2="122" />
+              ))}
+            </g>
+          </g>
+          {/* Two small brass back hinges joining lid to back rim */}
+          <rect x="64" y="45" width="14" height="7" rx="2" fill="#EAB308" stroke="#78350F" strokeWidth="1.2" />
+          <rect x="142" y="45" width="14" height="7" rx="2" fill="#EAB308" stroke="#78350F" strokeWidth="1.2" />
+        </g>
+      )}
 
-    {/* Box interior cavity */}
-    <polygon points="28,60 192,60 182,126 38,126" fill="#D97706" stroke="#92400E" strokeWidth="2.5" strokeLinejoin="round" />
-    <polygon points="38,66 182,66 175,116 45,116" fill="#FEF3C7" />
+      {/* Front vertical wooden wall of the box */}
+      <path
+        d="M 22 114 Q 22 122 31 122 L 189 122 Q 198 122 198 114 L 191 142 Q 189 150 179 150 L 41 150 Q 31 150 29 142 Z"
+        fill={`url(#${wallGradId})`}
+        stroke="#6F340E"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      {/* Subtle wood grain curve on front face */}
+      <path d="M 42 134 Q 110 138 178 134" stroke="#7C3A10" strokeWidth="1.4" opacity="0.35" fill="none" />
+      {/* Brass/bamboo front clasp tab */}
+      <rect x="92" y="127" width="36" height="11" rx="4.5" fill="#F4C75C" stroke="#78350F" strokeWidth="1.5" />
+      <line x1="97" y1="130" x2="123" y2="130" stroke="#FEF3C7" strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
 
-    {/* Front wall of box */}
-    <polygon points="28,118 192,118 184,154 36,154" fill="#B45309" stroke="#78350F" strokeWidth="2.5" strokeLinejoin="round" />
-    <rect x="92" y="128" width="36" height="10" rx="4" fill="#FCD34D" />
-
-    {/* Closed lid covering the box */}
-    {isClosed && (
-      <g>
-        <polygon points="22,56 198,56 192,122 28,122" fill="#F59E0B" stroke="#92400E" strokeWidth="2.8" strokeLinejoin="round" />
-        <polygon points="34,66 186,66 180,108 40,108" fill="#FBBF24" />
-        <rect x="88" y="80" width="44" height="12" rx="5" fill="#78350F" />
-      </g>
-    )}
-  </svg>
-);
+      {/* CLOSED STATE: smooth beveled wooden & woven-bamboo lid seated flush on top of box */}
+      {isClosed && (
+        <g>
+          {/* Lid lower overhang lip */}
+          <path
+            d="M 21 101 L 199 101 L 197 112 Q 196 119 187 119 L 33 119 Q 24 119 23 112 Z"
+            fill="#9E5218"
+            stroke="#6F340E"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Main lid upper sloped face */}
+          <path
+            d="M 31 48 Q 31 41 40 41 L 180 41 Q 189 41 189 48 L 199 101 Q 199 109 189 109 L 31 109 Q 21 109 21 101 Z"
+            fill="#C9742A"
+            stroke="#6F340E"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Inset woven bamboo top panel */}
+          <g clipPath={`url(#${lidPanelClipId})`}>
+            <rect x="28" y="50" width="164" height="56" fill={`url(#${lidGradId})`} />
+            <g stroke="#B96A1D" strokeWidth="1.4" opacity="0.34" fill="none">
+              {[62, 72, 82, 92].map((y) => (
+                <line key={`lh-${y}`} x1="30" y1={y} x2="190" y2={y} />
+              ))}
+              {[-10, 12, 34, 56, 78, 100, 122, 144, 166].map((x) => (
+                <line key={`ld1-${x}`} x1={x} y1="50" x2={x + 34} y2="104" />
+              ))}
+              {[24, 46, 68, 90, 112, 134, 156, 178, 200].map((x) => (
+                <line key={`ld2-${x}`} x1={x} y1="50" x2={x - 34} y2="104" />
+              ))}
+            </g>
+            {/* Soft top-left highlight */}
+            <ellipse cx="78" cy="68" rx="36" ry="12" fill="#FDEAA8" opacity="0.35" />
+          </g>
+          {/* Panel bevel border */}
+          <path
+            d="M 38 58 Q 38 54 44 54 L 176 54 Q 182 54 182 58 L 187 96 Q 188 101 182 101 L 38 101 Q 32 101 33 96 Z"
+            fill="none"
+            stroke="#8C4414"
+            strokeWidth="1.8"
+          />
+          {/* Top wooden/bamboo lid handle */}
+          <path
+            d="M 92 73 C 92 62, 128 62, 128 73"
+            fill="none"
+            stroke="#6F340E"
+            strokeWidth="6.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 92 72.5 C 92 62, 128 62, 128 72.5"
+            fill="none"
+            stroke="#E5A24C"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          {/* Center brass latch bridging closed lid lip to box base */}
+          <rect x="96" y="108" width="28" height="16" rx="4" fill="#F4C75C" stroke="#78350F" strokeWidth="1.6" />
+          <circle cx="110" cy="116" r="2.5" fill="#78350F" />
+        </g>
+      )}
+    </svg>
+  );
+};
 
 /** Authentic Thai Quả Còn — colorful stitched diamond pouch with long braided cord & cloth tassels */
 const CON_COLORS = [
@@ -1269,8 +1462,13 @@ const CON_COLORS = [
   ['#E11D48', '#22C55E', '#F59E0B', '#0EA5E9'],
 ];
 
-export const QuaConSvg: React.FC<{ variant?: number; className?: string }> = ({
+export const QuaConSvg: React.FC<{
+  variant?: number;
+  numberBadge?: number;
+  className?: string;
+}> = ({
   variant = 0,
+  numberBadge,
   className = 'w-16 h-20',
 }) => {
   const [c1, c2, c3, c4] = CON_COLORS[variant % CON_COLORS.length];
@@ -1298,8 +1496,26 @@ export const QuaConSvg: React.FC<{ variant?: number; className?: string }> = ({
       <polygon points="40,30 18,52 40,52" fill={c2} stroke="#1E293B" strokeWidth="1.5" />
       <polygon points="18,52 40,52 40,74" fill={c3} stroke="#1E293B" strokeWidth="1.5" />
       <polygon points="62,52 40,52 40,74" fill={c4} stroke="#1E293B" strokeWidth="1.5" />
-      {/* Center stitched button */}
-      <circle cx="40" cy="52" r="5" fill="#FFFBEB" stroke="#1E293B" strokeWidth="1.5" />
+
+      {/* Either miniature stitched center button or crisp attached number badge */}
+      {numberBadge !== undefined ? (
+        <g>
+          <circle cx="40" cy="52" r="15.5" fill="#FFFBEB" stroke="#1E293B" strokeWidth="2.4" />
+          <text
+            x="40"
+            y="52.5"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize="19"
+            fontWeight="800"
+            fill="#0F172A"
+          >
+            {numberBadge}
+          </text>
+        </g>
+      ) : (
+        <circle cx="40" cy="52" r="5" fill="#FFFBEB" stroke="#1E293B" strokeWidth="1.5" />
+      )}
     </svg>
   );
 };

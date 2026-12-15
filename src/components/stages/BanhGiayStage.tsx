@@ -101,6 +101,11 @@ export const BanhGiayStage: React.FC<BanhGiayStageProps> = ({
     },
   });
 
+  const clampBoxCoords = (x: number, y: number) => ({
+    x: Math.max(26, Math.min(74, x)),
+    y: Math.max(44, Math.min(64, y)),
+  });
+
   // Pointer drag for Beat 2_3 (Distributing 8 Cakes)
   const cakeDrag = usePointerDrag({
     disabled: beat !== '2_3' || isBoxClosed,
@@ -125,8 +130,9 @@ export const BanhGiayStage: React.FC<BanhGiayStageProps> = ({
       }
       const boxHit = getRelativePct(boxZoneRef.current, x, y);
       if (boxHit.inside) {
+        const pos = clampBoxCoords(boxHit.x, boxHit.y);
         playSfx('place');
-        onMoveCake(cakeId, 'box', boxHit.x, boxHit.y);
+        onMoveCake(cakeId, 'box', pos.x, pos.y);
         setSelectedItemId(null);
         return;
       }
@@ -154,7 +160,8 @@ export const BanhGiayStage: React.FC<BanhGiayStageProps> = ({
           : target === 'box'
             ? boxZoneRef.current
             : metZoneRef.current;
-      const pos = getRelativePct(el, e.clientX, e.clientY);
+      const rawPos = getRelativePct(el, e.clientX, e.clientY);
+      const pos = target === 'box' ? clampBoxCoords(rawPos.x, rawPos.y) : rawPos;
       playSfx('place');
       onMoveCake(selectedItemId, target, pos.x, pos.y);
       setSelectedItemId(null);

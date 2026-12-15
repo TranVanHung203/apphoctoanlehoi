@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GameShell } from './components/GameShell';
+import { KnowledgeRecapBoard } from './components/KnowledgeRecapBoard';
 import { IntroStage } from './components/stages/IntroStage';
 import { ThoCamStage } from './components/stages/ThoCamStage';
 import { BanhGiayStage } from './components/stages/BanhGiayStage';
-import { TungConStage, type FlyingBallState } from './components/stages/TungConStage';
+import { TungConStage, type FlyingBallState, type XuongTarget } from './components/stages/TungConStage';
 import {
   areAllAreasCompleted,
+  buildAreaRecapCards,
+  buildRecapVoiceClips,
   canSelectArea,
   countCompletedAreas,
   createInitialCompletedAreas,
   createInitialConBalls,
-  createInitialDistanceCards,
   createInitialLeaves,
   createInitialPlatesCakes,
   createInitialScarves,
+  createInitialSortBalls,
   createInitialTrays,
   createMetCakesFromLeaves,
   evaluateStage1,
@@ -21,11 +24,11 @@ import {
   evaluateStage2Leaves,
   evaluateStage2Tray,
   evaluateStage3ConBalls,
-  evaluateStage3Order,
+  evaluateStage3SortBalls,
   getAreaReturnPrompt,
   markAreaCompleted,
   moveScarfToHook,
-  placeDistanceCard,
+  placeSortConBall,
   returnScarfToTable,
   switchRackClearScarves,
 } from './game/rules';
@@ -35,15 +38,16 @@ import type {
   CakeItem,
   CompletedAreas,
   ConBallItem,
-  DistanceCardItem,
   GameStageId,
   LeafItem,
   PanoramaPhase,
   RackId,
+  RecapCardData,
   ScarfItem,
+  SortConBallItem,
   TrayId,
 } from './game/types';
-import { VOICE_SCRIPTS, type VoiceClip } from './game/voiceData';
+import { VOICE_SCRIPTS, type HighlightCueId, type VoiceClip } from './game/voiceData';
 import {
   playSfx,
   setAmbientMusicActive,
@@ -85,13 +89,17 @@ export default function App() {
   );
   const [zoomState, setZoomState] = useState<ZoomState | null>(null);
   const [readyToReturnArea, setReadyToReturnArea] = useState<AreaId | null>(null);
+  const [recapArea, setRecapArea] = useState<AreaId | null>(null);
+  const [recapCards, setRecapCards] = useState<RecapCardData[]>([]);
+  const [recapRevealedCount, setRecapRevealedCount] = useState<number>(0);
+  const [recapActiveCardIndex, setRecapActiveCardIndex] = useState<number | null>(null);
+  const [recapVoiceDone, setRecapVoiceDone] = useState<boolean>(false);
 
   const [isMuted, setIsMuted] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
-  const [activeHighlightCue, setActiveHighlightCue] = useState<VoiceClip['highlightCue'] | null>(
-    null,
-  );
+  const [activeHighlightCue, setActiveHighlightCue] = useState<HighlightCueId | null>(null);
+  const [timedHighlightCue, setTimedHighlightCue] = useState<HighlightCueId | null>(null);
 
   // Stage 1 state (Gian hàng khăn piêu)
   const [selectedRackId, setSelectedRackId] = useState<RackId | null>(null);
@@ -114,24 +122,21 @@ export default function App() {
   const [isBoxClosed, setIsBoxClosed] = useState(false);
 
   // Stage 3 state (Sân tung còn)
-  const [distanceCards, setDistanceCards] = useState<DistanceCardItem[]>(() =>
-    createInitialDistanceCards(),
-  );
-  const [stage3BoardsVisible, setStage3BoardsVisible] = useState<boolean>(false);
+  const [sortBalls, setSortBalls] = useState<SortConBallItem[]>(() => createInitialSortBalls());
+  const [stage3Beat1Phase, setStage3Beat1Phase] = useState<'intro' | 'sorting' | 'throwing'>('intro');
   const [sortSuccess, setSortSuccess] = useState(false);
   const [conBalls, setConBalls] = useState<ConBallItem[]>(() => createInitialConBalls());
   const [isConInteractionLocked, setIsConInteractionLocked] = useState(false);
   const [stage3Completed, setStage3Completed] = useState(false);
-  const [conPromptPhase, setConPromptPhase] = useState<'auto_throwing' | 'ready' | 'finishing'>(
-    'auto_throwing',
-  );
+  const [conPromptPhase, setConPromptPhase] = useState<'ready' | 'finishing'>('ready');
   const [flyingBall, setFlyingBall] = useState<FlyingBallState | null>(null);
-  const [xuongLocation, setXuongLocation] = useState<'wait' | 'zone' | 0 | 1 | 2>('wait');
+  const [xuongTarget, setXuongTarget] = useState<XuongTarget>('wait');
   const [xuongPoseOverride, setXuongPoseOverride] = useState<'pickup' | 'carry' | 'throw' | null>(
     null,
   );
   const [xuongIsWalking, setXuongIsWalking] = useState(false);
   const [heldBallVariant, setHeldBallVariant] = useState<number | null>(null);
+  const [heldBallNumber, setHeldBallNumber] = useState<number | null>(null);
 
   const speechHandleRef = useRef<SpeakSequenceHandle | null>(null);
   const timersRef = useRef<number[]>([]);
@@ -140,7 +145,6 @@ export default function App() {
   const hasMovedConBallInBeat32Ref = useRef<boolean>(false);
   const conHintTimerRef = useRef<number | null>(null);
   const throwTokenRef = useRef<number>(0);
-  const stage3MarkOrderRef = useRef<(0 | 1 | 2)[]>([0, 1, 2]);
 
   const clearTimersAndSpeech = useCallback(() => {
     throwTokenRef.current += 1;
@@ -157,6 +161,7 @@ export default function App() {
       rafRef.current = null;
     }
     setActiveHighlightCue(null);
+    setTimedHighlightCue(null);
     setHighlightPlate(null);
     setXuongIsWalking(false);
     setIsSpeaking(false);
@@ -181,16 +186,21 @@ export default function App() {
     (
       clips: VoiceClip[],
       onDone?: () => void,
-      onClipStart?: (clip: VoiceClip) => void,
+      onClipStart?: (clip: VoiceClip, index: number) => void,
     ) => {
       speechHandleRef.current?.cancel();
+      setTimedHighlightCue(null);
       setIsSpeaking(true);
       setIsAudioPlaying(false);
       speechHandleRef.current = speakClips(clips, {
         muted: isMuted,
-        onClipStart: (clip) => {
+        onClipStart: (clip, index) => {
           setActiveHighlightCue(clip.highlightCue ?? null);
-          onClipStart?.(clip);
+          setTimedHighlightCue(null);
+          onClipStart?.(clip, index);
+        },
+        onTimedCueChange: (cue) => {
+          setTimedHighlightCue(cue ?? null);
         },
         onPlayingChange: (playing) => {
           setIsAudioPlaying(playing);
@@ -199,6 +209,7 @@ export default function App() {
           setIsSpeaking(false);
           setIsAudioPlaying(false);
           setActiveHighlightCue(null);
+          setTimedHighlightCue(null);
           onDone?.();
         },
       });
@@ -217,8 +228,7 @@ export default function App() {
 
   const animateThrow = useCallback(
     (
-      ball: ConBallItem,
-      markIndex: number,
+      ball: { id: string; colorVariant: number; numberBadge?: number },
       passThroughHoop: boolean,
       token: number,
     ): Promise<boolean> => {
@@ -227,12 +237,8 @@ export default function App() {
           resolve(false);
           return;
         }
-        const MARK_HAND_ORIGINS = [
-          { x: 28.8, y: 49.5 },
-          { x: 43.3, y: 49.5 },
-          { x: 59.3, y: 49.5 },
-        ];
-        const origin = MARK_HAND_ORIGINS[markIndex] ?? MARK_HAND_ORIGINS[0];
+        // Throwing wrist origin when Xương stands behind fixed line at left: 34.5%, bottom: 32%
+        const origin = { x: 31.9, y: 49.7 };
         playSfx('throw');
         let playedScoreChime = false;
         const start = performance.now();
@@ -251,6 +257,7 @@ export default function App() {
           setFlyingBall({
             id: ball.id,
             colorVariant: ball.colorVariant,
+            numberBadge: ball.numberBadge,
             progress,
             startX: origin.x,
             startY: origin.y,
@@ -269,50 +276,49 @@ export default function App() {
     [],
   );
 
-  const performMarkThrows = useCallback(
+  const performConThrows = useCallback(
     async (
-      ballsToThrow: ConBallItem[],
-      markIndex: 0 | 1 | 2,
+      items: Array<{ id: string; colorVariant: number; zoneX: number; numberBadge?: number }>,
       passFlags: boolean[],
       token: number,
-      startsAtWait: boolean,
+      onPickBall: (id: string) => void,
     ): Promise<boolean> => {
-      for (let i = 0; i < ballsToThrow.length; i++) {
-        const ball = ballsToThrow[i];
-        const toZoneMs = i === 0 && startsAtWait ? 220 : 480;
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const toZoneMs = i === 0 ? 280 : 480;
 
-        // Step 1: Walk from waiting spot or previous mark to vùng nhận
+        // Step 1: Walk from waiting spot or throwing line to this Quả Còn inside the ground zone
         setXuongPoseOverride(null);
         setHeldBallVariant(null);
-        setXuongLocation('zone');
+        setHeldBallNumber(null);
+        setXuongTarget({ zoneX: item.zoneX });
         setXuongIsWalking(true);
         if (!(await waitForMs(toZoneMs, token))) return false;
         setXuongIsWalking(false);
 
-        // Step 2: Bend down and pick 1 Quả Còn from vùng nhận into hand
+        // Step 2: Bend down and pick up this Quả Còn into hand
         setXuongPoseOverride('pickup');
         if (!(await waitForMs(260, token))) return false;
-        setConBalls((prev) =>
-          prev.map((b) => (b.id === ball.id ? { ...b, location: 'thrown' } : b)),
-        );
-        setHeldBallVariant(ball.colorVariant);
+        onPickBall(item.id);
+        setHeldBallVariant(item.colorVariant);
+        setHeldBallNumber(item.numberBadge ?? null);
         if (!(await waitForMs(300, token))) return false;
 
-        // Step 3: Walk to target standing mark while visibly carrying the Quả Còn
+        // Step 3: Walk to the single fixed throwing line carrying the Quả Còn
         setXuongPoseOverride('carry');
-        setXuongLocation(markIndex);
+        setXuongTarget('mark');
         setXuongIsWalking(true);
-        const toMarkMs = markIndex === 0 ? 600 : markIndex === 1 ? 520 : 440;
-        if (!(await waitForMs(toMarkMs, token))) return false;
+        if (!(await waitForMs(560, token))) return false;
         setXuongIsWalking(false);
 
-        // Step 4: Stop facing pole, wind up & throw through/toward hoop
+        // Step 4: Stop facing hoop, wind up & throw
         if (!(await waitForMs(140, token))) return false;
         setXuongPoseOverride('throw');
         if (!(await waitForMs(210, token))) return false;
 
         setHeldBallVariant(null);
-        const ok = await animateThrow(ball, markIndex, Boolean(passFlags[i]), token);
+        setHeldBallNumber(null);
+        const ok = await animateThrow(item, Boolean(passFlags[i]), token);
         if (!ok) return false;
 
         setXuongPoseOverride(null);
@@ -372,13 +378,13 @@ export default function App() {
       scheduleTimeout(() => {
         setZoomState(null);
         runSpeech(VOICE_SCRIPTS.CHOOSE_AREA_NEXT);
-      }, 540);
+      }, 620);
     } else if (panoramaPhase === 'ending') {
       scheduleTimeout(() => {
         setZoomState(null);
         playSfx('applause');
         runSpeech(VOICE_SCRIPTS.ENDING);
-      }, 540);
+      }, 620);
     }
 
     return () => {
@@ -409,51 +415,44 @@ export default function App() {
     } else if (stage === 'STAGE_2_3_CHIA_BANH') {
       runSpeech(VOICE_SCRIPTS.STAGE_2_3_INTRO);
     } else if (stage === 'STAGE_3_1_SAP_XEP') {
-      setStage3BoardsVisible(false);
-      runSpeech(VOICE_SCRIPTS.STAGE_3_1_INTRO, undefined, (clip) => {
-        if (clip.id === 's31-2' || clip.id === 's31-3') {
-          setStage3BoardsVisible(true);
-        }
-      });
-    } else if (stage === 'STAGE_3_2_TUNG_CON') {
-      const initBalls = createInitialConBalls();
-      setConBalls(initBalls);
-      setIsConInteractionLocked(true);
+      setSortBalls(createInitialSortBalls());
+      setSortSuccess(false);
+      setStage3Beat1Phase('intro');
+      setConBalls(createInitialConBalls());
+      setIsConInteractionLocked(false);
       setStage3Completed(false);
-      setConPromptPhase('auto_throwing');
-      setXuongLocation('wait');
+      setConPromptPhase('ready');
+      setFlyingBall(null);
+      setXuongTarget('wait');
       setXuongPoseOverride(null);
       setXuongIsWalking(false);
       setHeldBallVariant(null);
+      setHeldBallNumber(null);
       hasMovedConBallInBeat32Ref.current = false;
 
-      const token = throwTokenRef.current;
-      const [firstMark = 0] = stage3MarkOrderRef.current;
-      runSpeech(VOICE_SCRIPTS.STAGE_3_2_START, async () => {
-        if (throwTokenRef.current !== token) return;
-        const autoBalls = initBalls.filter((b) => b.location === 'xuong');
-        // Xương picks each ball from vùng nhận, walks to nearest mark (2 steps), and throws twice (2nd passes through hoop)
-        const ok = await performMarkThrows(autoBalls, firstMark, [false, true], token, true);
-        if (!ok || throwTokenRef.current !== token) return;
+      runSpeech(VOICE_SCRIPTS.STAGE_3_1_INTRO, () => {
+        setStage3Beat1Phase('sorting');
+        runSpeech(VOICE_SCRIPTS.STAGE_3_1_TASK);
+      });
+    } else if (stage === 'STAGE_3_2_TUNG_CON') {
+      setStage3Completed(false);
+      setConPromptPhase('ready');
+      setIsConInteractionLocked(false);
+      setXuongTarget('wait');
+      setXuongPoseOverride(null);
+      setXuongIsWalking(false);
+      setHeldBallVariant(null);
+      setHeldBallNumber(null);
+      hasMovedConBallInBeat32Ref.current = false;
 
-        // Walk back to waiting spot beside vùng nhận
-        setXuongPoseOverride(null);
-        setXuongLocation('wait');
-        setXuongIsWalking(true);
-        if (!(await waitForMs(500, token))) return;
-        setXuongIsWalking(false);
-
-        setConPromptPhase('ready');
-        setIsConInteractionLocked(false);
-        runSpeech(VOICE_SCRIPTS.STAGE_3_2_ASK, () => {
-          if (!hasMovedConBallInBeat32Ref.current) {
-            conHintTimerRef.current = scheduleTimeout(() => {
-              if (!hasMovedConBallInBeat32Ref.current) {
-                runSpeech(VOICE_SCRIPTS.STAGE_3_2_PLACE_HINT);
-              }
-            }, 5000);
-          }
-        });
+      runSpeech(VOICE_SCRIPTS.STAGE_3_2_ASK, () => {
+        if (!hasMovedConBallInBeat32Ref.current) {
+          conHintTimerRef.current = scheduleTimeout(() => {
+            if (!hasMovedConBallInBeat32Ref.current) {
+              runSpeech(VOICE_SCRIPTS.STAGE_3_2_PLACE_HINT);
+            }
+          }, 5000);
+        }
       });
     }
 
@@ -485,22 +484,44 @@ export default function App() {
   };
 
   const handleReturnToPanorama = () => {
-    if (zoomState !== null || !readyToReturnArea) return;
-    const fromArea = readyToReturnArea;
+    const returnArea = readyToReturnArea ?? recapArea;
+    if (zoomState !== null || !returnArea) return;
     const allDone = areAllAreasCompleted(completedAreas);
 
     clearTimersAndSpeech();
     setReadyToReturnArea(null);
-    setZoomState({ direction: 'out', area: fromArea, active: false });
+    setRecapArea(null);
+    setRecapCards([]);
+    setRecapRevealedCount(0);
+    setRecapActiveCardIndex(null);
+    setRecapVoiceDone(false);
+    setZoomState({ direction: 'out', area: returnArea, active: false });
     setPanoramaPhase(allDone ? 'ending' : 'return-choose');
     setStage('PANORAMA');
     setPanoramaRunId((id) => id + 1);
 
     zoomRafRef.current = requestAnimationFrame(() => {
       zoomRafRef.current = requestAnimationFrame(() => {
-        setZoomState({ direction: 'out', area: fromArea, active: true });
+        setZoomState({ direction: 'out', area: returnArea, active: true });
       });
     });
+  };
+
+  const handleReplayRecap = () => {
+    if (!recapArea || recapCards.length === 0) return;
+    const clips = buildRecapVoiceClips(recapCards, { includeOpening: false });
+    setRecapRevealedCount(recapCards.length);
+    setRecapActiveCardIndex(0);
+    runSpeech(
+      clips,
+      () => {
+        setRecapActiveCardIndex(null);
+        setRecapVoiceDone(true);
+      },
+      (_clip, idx) => {
+        setRecapActiveCardIndex(idx);
+      },
+    );
   };
 
   const handleReplayVoice = () => {
@@ -529,6 +550,11 @@ export default function App() {
       return;
     }
 
+    if (recapArea) {
+      handleReplayRecap();
+      return;
+    }
+
     if (readyToReturnArea) {
       const prompt = getAreaReturnPrompt(completedAreas);
       runSpeech([{ id: prompt.voiceId, text: prompt.text }]);
@@ -550,20 +576,24 @@ export default function App() {
     else if (stage === 'STAGE_2_3_CHIA_BANH') {
       runSpeech(isBoxClosed ? VOICE_SCRIPTS.STAGE_2_3_SUCCESS : VOICE_SCRIPTS.STAGE_2_3_INTRO);
     } else if (stage === 'STAGE_3_1_SAP_XEP') {
-      runSpeech(VOICE_SCRIPTS.STAGE_3_1_INTRO, undefined, (clip) => {
-        if (clip.id === 's31-2' || clip.id === 's31-3') {
-          setStage3BoardsVisible(true);
+      if (stage3Beat1Phase === 'throwing' || isConInteractionLocked) return;
+      if (stage3Beat1Phase === 'intro') {
+        runSpeech(VOICE_SCRIPTS.STAGE_3_1_INTRO, () => {
+          setStage3Beat1Phase('sorting');
+          runSpeech(VOICE_SCRIPTS.STAGE_3_1_TASK);
+        });
+      } else {
+        runSpeech(VOICE_SCRIPTS.STAGE_3_1_TASK);
+      }
+    } else if (stage === 'STAGE_3_2_TUNG_CON') {
+      if (stage3Completed) {
+        runSpeech(VOICE_SCRIPTS.STAGE_3_SUCCESS);
+      } else if (!isConInteractionLocked && conPromptPhase === 'ready') {
+        if (conHintTimerRef.current !== null) {
+          window.clearTimeout(conHintTimerRef.current);
+          conHintTimerRef.current = null;
         }
-      });
-    }
-    else if (stage === 'STAGE_3_2_TUNG_CON') {
-      if (stage3Completed) runSpeech(VOICE_SCRIPTS.STAGE_3_SUCCESS);
-      else {
-        runSpeech(
-          conPromptPhase === 'auto_throwing'
-            ? VOICE_SCRIPTS.STAGE_3_2_START
-            : VOICE_SCRIPTS.STAGE_3_2_ASK,
-        );
+        runSpeech(VOICE_SCRIPTS.STAGE_3_2_ASK);
       }
     }
   };
@@ -577,6 +607,11 @@ export default function App() {
     setCompletedAreas(createInitialCompletedAreas());
     setZoomState(null);
     setReadyToReturnArea(null);
+    setRecapArea(null);
+    setRecapCards([]);
+    setRecapRevealedCount(0);
+    setRecapActiveCardIndex(null);
+    setRecapVoiceDone(false);
     setSelectedRackId(null);
     setScarves(createInitialScarves());
     setStage1RevealedFrames(0);
@@ -593,33 +628,64 @@ export default function App() {
     setAnimatedCakeIds([]);
     setDistributionCakes([]);
     setIsBoxClosed(false);
-    setDistanceCards(createInitialDistanceCards());
-    setStage3BoardsVisible(false);
+    setSortBalls(createInitialSortBalls());
+    setStage3Beat1Phase('intro');
     setSortSuccess(false);
-    stage3MarkOrderRef.current = [0, 1, 2];
     setConBalls(createInitialConBalls());
     setIsConInteractionLocked(false);
     setStage3Completed(false);
+    setConPromptPhase('ready');
     setFlyingBall(null);
-    setXuongLocation('wait');
+    setXuongTarget('wait');
     setXuongPoseOverride(null);
     setXuongIsWalking(false);
     setHeldBallVariant(null);
+    setHeldBallNumber(null);
     hasMovedConBallInBeat32Ref.current = false;
     setPanoramaPhase('festival-intro');
     setStage('PANORAMA');
     setPanoramaRunId((id) => id + 1);
   };
 
-  // Helper called when any of the 3 areas finishes its final activity
-  const completeAreaAndPromptReturn = (area: AreaId, confirmClips: VoiceClip[]) => {
+  // Helper called when any of the 3 areas finishes its final activity:
+  // Hoàn thành nhiệm vụ → Quan sát thành quả → Nhắc lại kiến thức → Bấm “Đi chơi tiếp” / “Về lễ hội”
+  const completeAreaAndPromptReturn = (
+    area: AreaId,
+    confirmClips: VoiceClip[],
+    cards: RecapCardData[],
+  ) => {
     const nextCompleted = markAreaCompleted(completedAreas, area);
     setCompletedAreas(nextCompleted);
-    const prompt = getAreaReturnPrompt(nextCompleted);
 
     runSpeech(confirmClips, () => {
-      setReadyToReturnArea(area);
-      runSpeech([{ id: prompt.voiceId, text: prompt.text }]);
+      scheduleTimeout(() => {
+        const recapClips = buildRecapVoiceClips(cards, { includeOpening: true });
+        setReadyToReturnArea(area);
+        setRecapArea(area);
+        setRecapCards(cards);
+        setRecapRevealedCount(0);
+        setRecapActiveCardIndex(null);
+        setRecapVoiceDone(false);
+
+        runSpeech(
+          recapClips,
+          () => {
+            setRecapRevealedCount(cards.length);
+            setRecapActiveCardIndex(null);
+            setRecapVoiceDone(true);
+          },
+          (_clip, clipIndex) => {
+            if (clipIndex === 0) {
+              setRecapRevealedCount(0);
+              setRecapActiveCardIndex(null);
+            } else {
+              const cardIdx = clipIndex - 1;
+              setRecapRevealedCount((prev) => Math.max(prev, cardIdx + 1));
+              setRecapActiveCardIndex(cardIdx);
+            }
+          },
+        );
+      }, 650);
     });
   };
 
@@ -658,7 +724,11 @@ export default function App() {
 
     playSfx('success');
     setStage1Completed(true);
-    completeAreaAndPromptReturn('khan-pieu', VOICE_SCRIPTS.STAGE_1_SUCCESS);
+    completeAreaAndPromptReturn(
+      'khan-pieu',
+      VOICE_SCRIPTS.STAGE_1_SUCCESS,
+      buildAreaRecapCards('khan-pieu', { scarves }),
+    );
   };
 
   // --- Stage 2 Handlers ---
@@ -754,33 +824,61 @@ export default function App() {
 
     playSfx('success');
     setIsBoxClosed(true);
-    completeAreaAndPromptReturn('banh-giay', VOICE_SCRIPTS.STAGE_2_3_SUCCESS);
+    completeAreaAndPromptReturn(
+      'banh-giay',
+      VOICE_SCRIPTS.STAGE_2_3_SUCCESS,
+      buildAreaRecapCards('banh-giay'),
+    );
   };
 
   // --- Stage 3 Handlers ---
-  const handlePlaceDistanceCard = (cardId: string, boardIndex: number | null) => {
-    setDistanceCards((prev) => placeDistanceCard(prev, cardId, boardIndex));
+  const handlePlaceSortBall = (ballId: string, slotIndex: 0 | 1 | 2 | null) => {
+    if (isConInteractionLocked || sortSuccess) return;
+    setSortBalls((prev) => placeSortConBall(prev, ballId, slotIndex));
   };
 
   const handleCheckStage3Sort = () => {
-    const result = evaluateStage3Order(distanceCards);
-    if (!result.isCorrect) {
+    if (isConInteractionLocked || sortSuccess || stage3Beat1Phase === 'throwing') return;
+    const result = evaluateStage3SortBalls(sortBalls);
+    if (!result.isCorrect || !result.orderedBalls) {
       playSfx('tryagain');
       runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }]);
       return;
     }
 
-    const sortedMarks = [...distanceCards]
-      .sort((a, b) => a.value - b.value)
-      .map((c) => (c.boardIndex === 1 ? 1 : c.boardIndex === 2 ? 2 : 0)) as (0 | 1 | 2)[];
-    stage3MarkOrderRef.current = sortedMarks.length === 3 ? sortedMarks : [0, 1, 2];
-
     playSfx('success');
     setSortSuccess(true);
-    scheduleTimeout(() => {
-      setIsConInteractionLocked(true);
+    setStage3Beat1Phase('throwing');
+    setIsConInteractionLocked(true);
+
+    const token = throwTokenRef.current;
+    const throwItems = result.orderedBalls.map((b) => ({
+      id: b.id,
+      colorVariant: b.colorVariant,
+      zoneX: b.slotIndex === 0 ? 20 : b.slotIndex === 1 ? 50 : 80,
+      numberBadge: b.value,
+    }));
+
+    runSpeech(VOICE_SCRIPTS.STAGE_3_1_THROW_START, async () => {
+      if (throwTokenRef.current !== token) return;
+      const ok = await performConThrows(throwItems, [false, true, true], token, (pickedId) => {
+        setSortBalls((prev) =>
+          prev.map((b) => (b.id === pickedId ? { ...b, location: 'thrown' } : b)),
+        );
+      });
+      if (!ok || throwTokenRef.current !== token) return;
+
+      // Walk smoothly back to waiting spot on the right before Beat 2 begins
+      setXuongPoseOverride(null);
+      setHeldBallVariant(null);
+      setHeldBallNumber(null);
+      setXuongTarget('wait');
+      setXuongIsWalking(true);
+      if (!(await waitForMs(460, token))) return;
+      setXuongIsWalking(false);
+
       setStage('STAGE_3_2_TUNG_CON');
-    }, 1250);
+    });
   };
 
   const handleMoveConBall = (ballId: string, to: 'reserve' | 'xuong', x: number, y: number) => {
@@ -795,7 +893,7 @@ export default function App() {
     );
   };
 
-  const handleCheckStage3Con = async () => {
+  const handleCheckStage3Con = () => {
     if (isConInteractionLocked || stage3Completed) return;
     hasMovedConBallInBeat32Ref.current = true;
     if (conHintTimerRef.current !== null) {
@@ -814,35 +912,45 @@ export default function App() {
     setConPromptPhase('finishing');
 
     const token = throwTokenRef.current;
-    const remainingBalls = conBalls.filter((b) => b.location === 'xuong');
-    const mark1Balls = remainingBalls.slice(0, 2);
-    const mark2Balls = remainingBalls.slice(2, 4);
-    const [, secondMark = 1, thirdMark = 2] = stage3MarkOrderRef.current;
+    const addedItems = [...conBalls]
+      .filter((b) => b.location === 'xuong')
+      .sort((a, b) => a.x - b.x)
+      .map((b) => ({
+        id: b.id,
+        colorVariant: b.colorVariant,
+        zoneX: b.x,
+      }));
 
-    if (mark1Balls.length > 0) {
-      const ok1 = await performMarkThrows(mark1Balls, secondMark, [false, true], token, true);
-      if (!ok1 || throwTokenRef.current !== token) return;
-    }
-    if (mark2Balls.length > 0) {
-      const ok2 = await performMarkThrows(mark2Balls, thirdMark, [true, true], token, false);
-      if (!ok2 || throwTokenRef.current !== token) return;
-    }
+    runSpeech(VOICE_SCRIPTS.STAGE_3_2_THROW_START, async () => {
+      if (throwTokenRef.current !== token) return;
+      const ok = await performConThrows(addedItems, [true, false, true], token, (pickedId) => {
+        setConBalls((prev) =>
+          prev.map((b) => (b.id === pickedId ? { ...b, location: 'thrown' } : b)),
+        );
+      });
+      if (!ok || throwTokenRef.current !== token) return;
 
-    // Walk smoothly back to waiting spot near vùng nhận after completing all 6 throws
-    setXuongPoseOverride(null);
-    setHeldBallVariant(null);
-    setXuongLocation('wait');
-    setXuongIsWalking(true);
-    if (!(await waitForMs(420, token))) return;
-    setXuongIsWalking(false);
+      // Walk smoothly back to waiting spot after completing all 6 throws
+      setXuongPoseOverride(null);
+      setHeldBallVariant(null);
+      setHeldBallNumber(null);
+      setXuongTarget('wait');
+      setXuongIsWalking(true);
+      if (!(await waitForMs(440, token))) return;
+      setXuongIsWalking(false);
 
-    setStage3Completed(true);
-    completeAreaAndPromptReturn('tung-con', VOICE_SCRIPTS.STAGE_3_SUCCESS);
+      setStage3Completed(true);
+      completeAreaAndPromptReturn(
+        'tung-con',
+        VOICE_SCRIPTS.STAGE_3_SUCCESS,
+        buildAreaRecapCards('tung-con', { sortBalls, conBalls }),
+      );
+    });
   };
 
   // Bottom-right action button configuration
   const getActionButton = () => {
-    if (stage === 'PANORAMA') return undefined;
+    if (stage === 'PANORAMA' || recapArea !== null) return undefined;
 
     if (readyToReturnArea) {
       const prompt = getAreaReturnPrompt(completedAreas);
@@ -878,9 +986,9 @@ export default function App() {
     }
     if (stage === 'STAGE_3_1_SAP_XEP') {
       return {
-        label: 'Bắt đầu chơi',
+        label: 'Xếp xong',
         onClick: handleCheckStage3Sort,
-        disabled: sortSuccess,
+        disabled: sortSuccess || isConInteractionLocked,
       };
     }
     if (stage === 'STAGE_3_2_TUNG_CON') {
@@ -947,6 +1055,7 @@ export default function App() {
   };
 
   const isMouthSpeaking = isAudioPlaying && !isMuted;
+  const effectiveHighlightCue = activeHighlightCue ?? timedHighlightCue;
 
   return (
     <GameShell
@@ -963,7 +1072,7 @@ export default function App() {
           <IntroStage
             completedAreas={completedAreas}
             canSelectAreas={canSelectOnPanorama}
-            highlightHoaBan={panoramaPhase === 'festival-intro' && activeHighlightCue === 'hoa-ban'}
+            highlightHoaBan={panoramaPhase === 'festival-intro' && effectiveHighlightCue === 'hoa-ban'}
             highlightedAreas={panoramaHighlightedAreas}
             isEnding={panoramaPhase === 'ending'}
             isSpeaking={isMouthSpeaking}
@@ -979,7 +1088,7 @@ export default function App() {
             selectedRackId={selectedRackId}
             scarves={scarves}
             revealedFrameCount={stage1RevealedFrames}
-            highlightSlots={activeHighlightCue === 'slots'}
+            highlightSlots={effectiveHighlightCue === 'slots'}
             isCompleted={stage1Completed}
             isSpeaking={isMouthSpeaking}
             onSelectRack={handleSelectRack}
@@ -1010,7 +1119,7 @@ export default function App() {
             animatedCakeIds={animatedCakeIds}
             distributionCakes={distributionCakes}
             isBoxClosed={isBoxClosed}
-            highlightMet={activeHighlightCue === 'met'}
+            highlightMet={effectiveHighlightCue === 'met'}
             highlightPlate={highlightPlate}
             isSpeaking={isMouthSpeaking}
             onSelectTray={handleSelectTray}
@@ -1026,25 +1135,38 @@ export default function App() {
           <TungConStage
             beat={stage === 'STAGE_3_1_SAP_XEP' ? '3_1' : '3_2'}
             isCompleted={stage3Completed}
-            cards={distanceCards}
-            showBoardsAndCards={stage3BoardsVisible}
+            sortBalls={sortBalls}
             isSortSuccess={sortSuccess}
             balls={conBalls}
             flyingBall={flyingBall}
-            xuongLocation={xuongLocation}
+            xuongTarget={xuongTarget}
             xuongPoseOverride={xuongPoseOverride}
             xuongIsWalking={xuongIsWalking}
             heldBallVariant={heldBallVariant}
+            heldBallNumber={heldBallNumber}
             isInteractionLocked={isConInteractionLocked}
-            highlightRing={activeHighlightCue === 'ring'}
-            highlightBaseline={activeHighlightCue === 'baseline'}
-            highlightConZone={activeHighlightCue === 'con-zone'}
+            highlightRing={effectiveHighlightCue === 'ring'}
+            highlightConZone={effectiveHighlightCue === 'con-zone'}
             isSpeaking={isMouthSpeaking}
-            onPlaceCard={handlePlaceDistanceCard}
+            onPlaceSortBall={handlePlaceSortBall}
             onMoveConBall={handleMoveConBall}
             onReplayVoice={handleReplayVoice}
           />
         </div>
+      )}
+
+      {recapArea !== null && recapCards.length > 0 && (
+        <KnowledgeRecapBoard
+          cards={recapCards}
+          revealedCount={recapRevealedCount}
+          activeCardIndex={recapActiveCardIndex}
+          isVoiceDone={recapVoiceDone}
+          isSpeaking={isSpeaking}
+          continueLabel={getAreaReturnPrompt(completedAreas).buttonLabel}
+          isFinalArea={getAreaReturnPrompt(completedAreas).isFinal}
+          onReplay={handleReplayRecap}
+          onContinue={handleReturnToPanorama}
+        />
       )}
     </GameShell>
   );

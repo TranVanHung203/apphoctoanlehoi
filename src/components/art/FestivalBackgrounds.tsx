@@ -546,8 +546,8 @@ export const IntroPanoramaBg: React.FC<IntroPanoramaBgProps> = ({
         fill="none"
       />
 
-      {/* Display frames inside booth standing solidly ON THE GROUND (y=161) behind the foreground table */}
-      {completedAreas?.['khan-pieu'] ? (
+      {/* Completed state inside booth: single 4-slot frame with the 4 draped Khăn Piêu (outside view hides empty racks before completion) */}
+      {completedAreas?.['khan-pieu'] && (
         <g>
           {/* Single 4-slot bamboo frame standing on ground with 4 draped Khăn Piêu */}
           <line x1="68" y1="126" x2="212" y2="126" stroke="#B68B3C" strokeWidth="2.5" />
@@ -583,65 +583,6 @@ export const IntroPanoramaBg: React.FC<IntroPanoramaBgProps> = ({
               <circle cx="5" cy="51" r="2.1" fill={sc.border} />
               <circle cx="14" cy="51" r="2.1" fill={sc.stripe} />
               <circle cx="23" cy="51" r="2.1" fill={sc.border} />
-            </g>
-          ))}
-        </g>
-      ) : (
-        <g>
-          {/* 3 standing bamboo frames (3 ô, 5 ô, 4 ô) planted cleanly on the ground behind the table */}
-          {[
-            { x: 38, slots: 3, w: 46 },
-            { x: 96, slots: 5, w: 76 },
-            { x: 184, slots: 4, w: 60 },
-          ].map((frame, fIdx) => (
-            <g key={fIdx}>
-              <line
-                x1={frame.x}
-                y1="126"
-                x2={frame.x + frame.w}
-                y2="126"
-                stroke="#B68B3C"
-                strokeWidth="2"
-              />
-              {Array.from({ length: frame.slots + 1 }).map((_, sIdx) => {
-                const vx = frame.x + (frame.w * sIdx) / frame.slots;
-                const isOuter = sIdx === 0 || sIdx === frame.slots;
-                return (
-                  <g key={sIdx}>
-                    {isOuter && <ellipse cx={vx} cy="162" rx="6" ry="2.2" fill="#5C4422" opacity="0.35" />}
-                    <line
-                      x1={vx}
-                      y1="74"
-                      x2={vx}
-                      y2={isOuter ? 161 : 128}
-                      stroke="#A67D33"
-                      strokeWidth={isOuter ? '2.8' : '2'}
-                      strokeLinecap="round"
-                    />
-                    {isOuter && (
-                      <line
-                        x1={vx - 4.5}
-                        y1="161"
-                        x2={vx + 4.5}
-                        y2="161"
-                        stroke="#6B4A1B"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                      />
-                    )}
-                  </g>
-                );
-              })}
-              <rect
-                x={frame.x - 2}
-                y="70"
-                width={frame.w + 4}
-                height="5.5"
-                rx="2.5"
-                fill="#D4AE5E"
-                stroke="#6B4A1B"
-                strokeWidth="0.9"
-              />
             </g>
           ))}
         </g>
@@ -992,12 +933,11 @@ export const BanhGiayStallBg: React.FC = () => (
   </svg>
 );
 
-/** 3. Sân tung còn static background: grounded bamboo pole with hoop, grounded Vạch mốc stake & 3 distance lines */
+/** 3. Sân tung còn static background: grounded bamboo pole with hoop & 1 fixed standing throwing line */
 export const TungConYardBg: React.FC<{
-  showDistanceMarks?: boolean;
+  showThrowingLine?: boolean;
   highlightRing?: boolean;
-  highlightBaseline?: boolean;
-}> = ({ showDistanceMarks = true, highlightRing = false, highlightBaseline = false }) => (
+}> = ({ showThrowingLine = true, highlightRing = false }) => (
   <svg viewBox="0 0 1280 720" className="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <FestivalSkyAndMountains />
 
@@ -1013,7 +953,7 @@ export const TungConYardBg: React.FC<{
     <ThaiStiltHouse x={868} y={352} scale={0.82} terraceColor="#6AB45C" terraceHighlight="#86CE6E" />
     <GroundedHoaBanTree x={1062} y={365} scale={0.82} />
 
-    {/* Distant back-facing Thai-attired spectators standing cleanly in gaps between sign boards */}
+    {/* Distant back-facing Thai-attired spectators standing cleanly on meadow edge */}
     <DistantFestivalGuest x={456} y={396} scale={0.88} variant="female-pink" />
     <DistantFestivalGuest x={494} y={400} scale={0.86} variant="male-indigo" />
     <DistantFestivalGuest x={668} y={396} scale={0.87} variant="female-white" />
@@ -1046,36 +986,11 @@ export const TungConYardBg: React.FC<{
       <path d="M40 62 Q52 94 44 122" stroke="#F59E0B" strokeWidth="4" fill="none" strokeLinecap="round" />
     </g>
 
-    {/* Grounded Vạch mốc line + driven wooden marker stake & 3 midground distance lines */}
-    {showDistanceMarks && (
+    {/* Single fixed throwing line grounded on the sandy courtyard */}
+    {showThrowingLine && (
       <g>
-        {highlightBaseline && (
-          <line x1="245" y1="448" x2="225" y2="528" stroke="#38BDF8" strokeWidth="16" strokeLinecap="round" opacity="0.6" />
-        )}
-        {/* Vạch mốc line on dirt */}
-        <line x1="245" y1="448" x2="225" y2="528" stroke="#B45309" strokeWidth="6" strokeLinecap="round" />
-
-        {/* Grounded wooden marker post beside Vạch mốc (not floating!) */}
-        <ellipse cx="238" cy="448" rx="12" ry="4" fill="#B59B62" opacity="0.6" />
-        <rect x="234" y="422" width="8" height="26" rx="2" fill="#7C4A28" />
-        <rect
-          x="192"
-          y="400"
-          width="94"
-          height="26"
-          rx="6"
-          fill={highlightBaseline ? '#E0F2FE' : '#FEF3C7'}
-          stroke={highlightBaseline ? '#0284C7' : '#92400E'}
-          strokeWidth={highlightBaseline ? '3' : '2'}
-        />
-        <text x="239" y="418" textAnchor="middle" fontSize="14" fontWeight="700" fill="#78350F">
-          Vạch mốc
-        </text>
-
-        {/* Three standing position marks (near, middle, far) in midground */}
-        <line x1="395" y1="452" x2="383" y2="506" stroke="#FFFFFF" strokeWidth="5" strokeDasharray="9 7" strokeLinecap="round" />
-        <line x1="580" y1="452" x2="568" y2="506" stroke="#FFFFFF" strokeWidth="5" strokeDasharray="9 7" strokeLinecap="round" />
-        <line x1="785" y1="452" x2="773" y2="506" stroke="#FFFFFF" strokeWidth="5" strokeDasharray="9 7" strokeLinecap="round" />
+        <line x1="397" y1="452" x2="381" y2="516" stroke="#B59B62" strokeWidth="8" strokeLinecap="round" opacity="0.55" />
+        <line x1="395" y1="450" x2="379" y2="514" stroke="#B45309" strokeWidth="6" strokeLinecap="round" />
       </g>
     )}
 

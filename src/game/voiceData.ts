@@ -1,19 +1,27 @@
 import type { GameStageId } from './types';
 
+export type HighlightCueId =
+  | 'hoa-ban'
+  | 'area-khan-pieu'
+  | 'area-banh-giay'
+  | 'area-tung-con'
+  | 'slots'
+  | 'met'
+  | 'ring'
+  | 'baseline'
+  | 'con-zone';
+
 export interface VoiceClip {
   id: string;
   text: string;
   /** Optional visual cue synchronized with this clip */
-  highlightCue?:
-    | 'hoa-ban'
-    | 'area-khan-pieu'
-    | 'area-banh-giay'
-    | 'area-tung-con'
-    | 'slots'
-    | 'met'
-    | 'ring'
-    | 'baseline'
-    | 'con-zone';
+  highlightCue?: HighlightCueId;
+  /** Optional window [startRatio, endRatio] inside clip playback to trigger a transient highlight cue */
+  timedCue?: {
+    cue: HighlightCueId;
+    startRatio: number;
+    endRatio: number;
+  };
 }
 
 export const STAGE_PROGRESS: Record<GameStageId, { title: string }> = {
@@ -74,7 +82,7 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
   CHOOSE_AREA_NEXT: [
     {
       id: 'choose-next',
-      text: 'Chúng mình đi đâu tiếp theo nhỉ? Bạn chọn nơi mình chưa đến nhé!',
+      text: 'Chúng mình đi đâu tiếp theo nhỉ? Bạn chọn nơi bạn muốn đến nhé!',
     },
   ],
 
@@ -156,11 +164,11 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
     },
     {
       id: 's22-2',
-      text: 'Mỗi chiếc bánh cần một miếng lá chuối.',
+      text: 'Cả hai đĩa có tất cả bao nhiêu chiếc bánh nhỉ?',
     },
     {
       id: 's22-3',
-      text: 'Bạn kéo lá chuối vào mẹt sao cho số miếng lá bằng số bánh ở cả hai đĩa nhé!',
+      text: 'Mỗi chiếc bánh cần một miếng lá chuối. Bạn kéo vừa đủ lá chuối vào mẹt để lót hết số bánh nhé!',
     },
   ],
   STAGE_2_2_SUCCESS: [
@@ -193,31 +201,33 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
       text: 'Đến sân tung còn rồi! Mình sẽ thử tung quả còn qua chiếc vòng trên cao nhé!',
       highlightCue: 'ring',
     },
+  ],
+  STAGE_3_1_TASK: [
     {
-      id: 's31-2',
-      text: 'Ở đây có ba chỗ để đứng tung còn. Các số trên thẻ cho biết mỗi chỗ đứng cách vạch này bao nhiêu bước.',
-      highlightCue: 'baseline',
-    },
-    {
-      id: 's31-3',
-      text: 'Mình muốn tung còn từ chỗ gần cột đến chỗ xa cột. Bạn kéo các thẻ số lên ba bảng theo thứ tự từ bé đến lớn nhé!',
+      id: 's31-task',
+      text: 'Mình có ba quả còn để chơi trước, mỗi quả có một số riêng. Bạn giúp mình xếp ba quả còn thành một hàng ở đây, từ số bé đến số lớn, để mình tung lần lượt nhé!',
+      timedCue: {
+        cue: 'con-zone',
+        startRatio: 0.54,
+        endRatio: 0.82,
+      },
     },
   ],
-  STAGE_3_2_START: [
+  STAGE_3_1_THROW_START: [
     {
-      id: 's32-1',
-      text: 'Mình được tung còn 6 lần. Bạn xem mình chơi nhé!',
+      id: 's31-ok-throw',
+      text: 'Cảm ơn bạn! Bây giờ mình sẽ lấy từng quả còn để tung nhé!',
     },
   ],
   STAGE_3_2_ASK: [
     {
-      id: 's32-2',
-      text: 'Mình được tung 6 lần, đã tung 2 lần rồi. Mình còn được tung mấy lần nữa nhỉ?',
-    },
-    {
-      id: 's32-3',
-      text: 'Bạn lấy thêm quả còn để mình chơi tiếp nhé!',
-      highlightCue: 'con-zone',
+      id: 's32-ask',
+      text: 'Mình được tung tất cả sáu quả còn. Mình đã tung ba quả rồi. Mình được tung thêm mấy quả nữa nhỉ? Bạn lấy vừa đủ quả còn cho mình chơi tiếp nhé!',
+      timedCue: {
+        cue: 'con-zone',
+        startRatio: 0.66,
+        endRatio: 0.98,
+      },
     },
   ],
   STAGE_3_2_PLACE_HINT: [
@@ -227,10 +237,16 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
       highlightCue: 'con-zone',
     },
   ],
+  STAGE_3_2_THROW_START: [
+    {
+      id: 's32-ok-throw',
+      text: 'Đủ rồi! Mình chơi tiếp nhé!',
+    },
+  ],
   STAGE_3_SUCCESS: [
     {
       id: 's3-ok-1',
-      text: 'Vui quá! Mình đã tung còn xong rồi!',
+      text: 'Chơi tung còn vui quá! Cảm ơn bạn đã giúp mình chuẩn bị quả còn nhé!',
     },
   ],
 
@@ -239,6 +255,44 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
     {
       id: 'end-1',
       text: 'Hôm nay chúng mình đã cùng treo khăn piêu, bày bánh giầy và chơi tung còn. Đi chơi hội cùng bạn thật vui! Hẹn gặp lại bạn nhé!',
+    },
+  ],
+
+  // Phần nhắc lại kiến thức – “Cùng Xương nhớ lại”
+  RECAP_OPEN: [
+    {
+      id: 'recap-open',
+      text: 'Bạn vừa dùng Toán để giúp mình đấy! Cùng xem lại nhé!',
+    },
+  ],
+  RECAP_KHAN_PIEU: [
+    {
+      id: 'recap-kp-1',
+      text: 'Có bốn chiếc khăn và bốn ô. Mỗi ô treo một chiếc khăn, nên số khăn bằng số ô. Đó là so sánh số lượng!',
+    },
+  ],
+  RECAP_BANH_GIAY: [
+    {
+      id: 'recap-bg-1',
+      text: 'Số không cho biết trong mẹt không có chiếc bánh nào.',
+    },
+    {
+      id: 'recap-bg-2',
+      text: 'Hai cộng sáu bằng tám. Có tất cả tám chiếc bánh, nên mình cần tám miếng lá chuối để lót bánh.',
+    },
+    {
+      id: 'recap-bg-3',
+      text: 'Tám chiếc bánh được tách thành năm chiếc và ba chiếc. Năm và ba gộp lại thành tám.',
+    },
+  ],
+  RECAP_TUNG_CON: [
+    {
+      id: 'recap-tc-1',
+      text: 'Bạn đã xếp các quả còn từ số bé đến số lớn. Đó là xếp thứ tự các số!',
+    },
+    {
+      id: 'recap-tc-2',
+      text: 'Mình được tung sáu quả, đã tung ba quả. Sáu trừ ba bằng ba, nên mình được tung thêm ba quả.',
     },
   ],
 };
@@ -252,6 +306,6 @@ export const FEEDBACK_MESSAGES = {
   STAGE_2_2_WRONG: 'Bạn nhìn lại bánh ở cả hai đĩa nhé! Mỗi chiếc bánh cần một miếng lá chuối.',
   STAGE_2_3_PLATE_NOT_5: 'Bạn xem trên đĩa đã có đúng 5 chiếc bánh chưa nhé!',
   STAGE_2_3_MET_REMAINING: 'Bạn cất hết những chiếc bánh còn lại vào hộp nhé!',
-  STAGE_3_1_WRONG: 'Mình muốn chơi từ chỗ gần cột đến chỗ xa cột. Bạn xem các số đã được xếp từ bé đến lớn chưa nhé!',
-  STAGE_3_2_WRONG: 'Mình được tung 6 lần, đã tung 2 lần rồi. Mình còn được tung mấy lần nữa? Bạn sửa lại số quả còn đã lấy nhé!',
+  STAGE_3_1_WRONG: 'Mình muốn tung quả có số bé trước. Bạn xem lại các số nhé!',
+  STAGE_3_2_WRONG: 'Mình được tung sáu quả còn và đã tung ba quả rồi. Bạn xem mình được tung thêm mấy quả nữa nhé!',
 };
