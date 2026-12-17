@@ -1,6 +1,18 @@
-export type AreaId = 'khan-pieu' | 'banh-giay' | 'tung-con';
+export type AreaId = 'khan-pieu' | 'am-thuc' | 'tung-con';
 
 export type CompletedAreas = Record<AreaId, boolean>;
+
+export type MathObjectiveId =
+  | 'kp-1' // Bài 2: Các số đến 10
+  | 'kp-2' // Bài 1: Nhiều hơn, ít hơn, bằng nhau
+  | 'at-1' // Bài 3: Số 0
+  | 'at-2' // Bài 4: So sánh và xếp thứ tự số đến 10
+  | 'at-3' // Bài 6: Phép cộng đến 10
+  | 'at-4' // Bài 5: Tách và gộp số
+  | 'tc-1' // Bài 7: Phép trừ đến 10
+  | 'tc-2'; // Bài 8: Bảng cộng và bảng trừ
+
+export type CompletedObjectives = Record<MathObjectiveId, boolean>;
 
 export type PanoramaPhase =
   | 'festival-intro'
@@ -12,13 +24,14 @@ export type PanoramaPhase =
 export type GameStageId =
   | 'PANORAMA'
   | 'STAGE_1_THO_CAM'
-  | 'STAGE_2_1_MET_TRONG'
-  | 'STAGE_2_2_LA_CHUOI'
-  | 'STAGE_2_3_CHIA_BANH'
-  | 'STAGE_3_1_SAP_XEP'
-  | 'STAGE_3_2_TUNG_CON';
+  | 'STAGE_2_1_CHON_GIO'
+  | 'STAGE_2_2_XEP_GIO'
+  | 'STAGE_2_3_GOM_COM'
+  | 'STAGE_2_4_CHIA_COM'
+  | 'STAGE_3_1_CHUAN_BI'
+  | 'STAGE_3_2_NHAT_CON';
 
-export type RackId = 'rack-3' | 'rack-5' | 'rack-4';
+export type RackId = 'rack-less' | 'rack-more' | 'rack-equal';
 
 export interface RackConfig {
   id: RackId;
@@ -26,54 +39,44 @@ export interface RackConfig {
   label: string;
 }
 
+export type ScarfLocation = 'pool' | 'prep' | 'rack';
+
 export interface ScarfItem {
   id: string;
   colorIndex: number;
-  location: 'table' | 'rack';
+  location: ScarfLocation;
   rackId: RackId | null;
   hookIndex: number | null;
-  tablePosition: { x: number; y: number };
+  poolPosition: { x: number; y: number };
+  prepPosition: { x: number; y: number } | null;
 }
 
-export type TrayId = 'tray-2' | 'tray-0' | 'tray-4';
+export type ComLamBasketRole = 'initial-row' | 'table-row' | 'target-empty' | 'retired';
 
-export interface BambooTray {
-  id: TrayId;
-  cakeCount: number;
-  isOpen: boolean;
-}
-
-export interface LeafItem {
+export interface ComLamBasket {
   id: string;
-  location: 'source' | 'met';
-  /** Normalized position within its container region (0..100%) */
-  x: number;
-  y: number;
-  rotation: number;
+  initialCount: number;
+  role: ComLamBasketRole;
+  /** Left-to-right slot index: 0..4 in Beat 1, 0..3 in Beats 2–4 for table-row baskets */
+  rowIndex: number;
 }
 
-export type CakeLocation = 'plate-left' | 'plate-right' | 'met' | 'plate-serve' | 'box';
-
-export interface CakeItem {
+export interface ComLamTube {
   id: string;
-  location: CakeLocation;
-  x: number;
-  y: number;
-  hasLeaf: boolean;
+  variant: number;
+  originBasketId: string;
+  basketId: string | null;
+  location: 'basket' | 'plate' | 'bag';
 }
 
-export interface SortConBallItem {
-  id: string;
-  value: number;
-  colorVariant: number;
-  location: 'source' | 'zone' | 'thrown';
-  /** 0 | 1 | 2 left-to-right horizontal ground slot when in 'zone', else null */
-  slotIndex: 0 | 1 | 2 | null;
-  /** Original 0 | 1 | 2 index on bottom ground so returned balls return neatly */
-  homeIndex: 0 | 1 | 2;
-}
-
-export type ConBallLocation = 'reserve' | 'xuong' | 'thrown';
+export type ConBallLocation =
+  | 'ground-wait'
+  | 'basket'
+  | 'in-hand'
+  | 'flying'
+  | 'landed-near'
+  | 'landed-far'
+  | 'collected';
 
 export interface ConBallItem {
   id: string;
@@ -81,6 +84,14 @@ export interface ConBallItem {
   location: ConBallLocation;
   x: number;
   y: number;
+  /** Fixed starting coordinates behind the throwing line so returned balls go cleanly back to ground */
+  waitHome: { x: number; y: number };
+  /** Exact landing coordinates after being thrown so balls can be returned to ground during pickup adjustments */
+  landedHome?: { location: 'landed-near' | 'landed-far'; x: number; y: number };
+  /** Stable slot index (0..8) inside the wide-mouth bamboo basket so balls never overlap */
+  basketSlot?: number | null;
+  /** True for the 1 starter ball Xương places into the basket at the start of Beat 2 */
+  lockedStarterInBeat2?: boolean;
 }
 
 export interface EvaluationResult {
@@ -88,48 +99,3 @@ export interface EvaluationResult {
   feedbackText: string;
   feedbackVoiceId: string;
 }
-
-export type RecapIllustrationSpec =
-  | {
-      kind: 'khan-pieu-equal';
-      hungColorIndices: number[];
-    }
-  | {
-      kind: 'banh-giay-zero';
-    }
-  | {
-      kind: 'banh-giay-add';
-      leftCount: number;
-      rightCount: number;
-      totalCount: number;
-    }
-  | {
-      kind: 'banh-giay-split';
-      totalCount: number;
-      plateCount: number;
-      boxCount: number;
-    }
-  | {
-      kind: 'tung-con-order';
-      orderedBalls: Array<{ value: number; colorVariant: number }>;
-    }
-  | {
-      kind: 'tung-con-subtract';
-      totalCount: number;
-      thrownCount: number;
-      addedCount: number;
-      thrownVariants: number[];
-      addedVariants: number[];
-    };
-
-export interface RecapCardData {
-  id: string;
-  title: string;
-  mathSummary: string;
-  voice: {
-    id: string;
-    text: string;
-  };
-  illustration: RecapIllustrationSpec;
-}
-

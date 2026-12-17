@@ -1,53 +1,79 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GameShell } from './components/GameShell';
-import { KnowledgeRecapBoard } from './components/KnowledgeRecapBoard';
 import { IntroStage } from './components/stages/IntroStage';
 import { ThoCamStage } from './components/stages/ThoCamStage';
-import { BanhGiayStage } from './components/stages/BanhGiayStage';
-import { TungConStage, type FlyingBallState, type XuongTarget } from './components/stages/TungConStage';
 import {
+  AmThucStage,
+  type Beat23Phase,
+} from './components/stages/AmThucStage';
+import {
+  TungConStage,
+  type FlyingBallState,
+  type Stage3SubPhase,
+  type XuongTarget,
+} from './components/stages/TungConStage';
+import {
+  STAGE_3_FAR_LANDING_COORDS,
+  STAGE_3_NEAR_LANDING_COORDS,
   areAllAreasCompleted,
-  buildAreaRecapCards,
-  buildRecapVoiceClips,
   canSelectArea,
   countCompletedAreas,
+  createInitialComLamState,
   createInitialCompletedAreas,
-  createInitialConBalls,
-  createInitialLeaves,
-  createInitialPlatesCakes,
-  createInitialScarves,
-  createInitialSortBalls,
-  createInitialTrays,
-  createMetCakesFromLeaves,
+  createInitialCompletedObjectives,
+  createInitialStage1Data,
+  createInitialStage3Balls,
+  createNumberChoices,
   evaluateStage1,
-  evaluateStage2Distribution,
-  evaluateStage2Leaves,
-  evaluateStage2Tray,
-  evaluateStage3ConBalls,
-  evaluateStage3SortBalls,
+  evaluateStage1Prep,
+  evaluateStage2BasketZero,
+  evaluateStage2ComLamSum,
+  evaluateStage2MergeComLam,
+  evaluateStage2SortBaskets,
+  evaluateStage2SplitComLam,
+  evaluateStage3Beat1Prep,
+  evaluateStage3Beat2Prep,
+  evaluateStage3Collect,
+  finalizeStage1PrepScarves,
+  findFreeConBasketSlot,
   getAreaReturnPrompt,
   markAreaCompleted,
+  markObjectiveCompleted,
+  moveComLamTubeInMerge,
+  moveComLamTubeInSplit,
+  moveConBallToBasket,
   moveScarfToHook,
-  placeSortConBall,
+  moveScarfToPrep,
+  prepareStage2RowBaskets,
+  retireEmptySourceBaskets,
+  retireLargeBaskets,
+  returnConBallFromBasket,
+  returnScarfToPool,
   returnScarfToTable,
+  swapRowBaskets,
   switchRackClearScarves,
 } from './game/rules';
 import type {
   AreaId,
-  BambooTray,
-  CakeItem,
+  ComLamBasket,
+  ComLamTube,
   CompletedAreas,
+  CompletedObjectives,
   ConBallItem,
   GameStageId,
-  LeafItem,
+  MathObjectiveId,
   PanoramaPhase,
+  RackConfig,
   RackId,
-  RecapCardData,
   ScarfItem,
-  SortConBallItem,
-  TrayId,
 } from './game/types';
-import { VOICE_SCRIPTS, type HighlightCueId, type VoiceClip } from './game/voiceData';
+import {
+  GOAL_RECAP_VOICES,
+  VOICE_SCRIPTS,
+  getStage1PrepVoice,
+  type HighlightCueId,
+  type VoiceClip,
+} from './game/voiceData';
 import {
   playSfx,
   setAmbientMusicActive,
@@ -58,14 +84,14 @@ import {
 
 const AREA_ZOOM_ORIGINS: Record<AreaId, string> = {
   'khan-pieu': '16% 56%',
-  'banh-giay': '43% 56%',
+  'am-thuc': '43% 56%',
   'tung-con': '70% 50%',
 };
 
 const AREA_ENTRY_STAGES: Record<AreaId, GameStageId> = {
   'khan-pieu': 'STAGE_1_THO_CAM',
-  'banh-giay': 'STAGE_2_1_MET_TRONG',
-  'tung-con': 'STAGE_3_1_SAP_XEP',
+  'am-thuc': 'STAGE_2_1_CHON_GIO',
+  'tung-con': 'STAGE_3_1_CHUAN_BI',
 };
 
 interface ZoomState {
@@ -87,13 +113,12 @@ export default function App() {
   const [completedAreas, setCompletedAreas] = useState<CompletedAreas>(() =>
     createInitialCompletedAreas(),
   );
+  const [completedObjectives, setCompletedObjectives] = useState<CompletedObjectives>(() =>
+    createInitialCompletedObjectives(),
+  );
   const [zoomState, setZoomState] = useState<ZoomState | null>(null);
   const [readyToReturnArea, setReadyToReturnArea] = useState<AreaId | null>(null);
-  const [recapArea, setRecapArea] = useState<AreaId | null>(null);
-  const [recapCards, setRecapCards] = useState<RecapCardData[]>([]);
-  const [recapRevealedCount, setRecapRevealedCount] = useState<number>(0);
-  const [recapActiveCardIndex, setRecapActiveCardIndex] = useState<number | null>(null);
-  const [recapVoiceDone, setRecapVoiceDone] = useState<boolean>(false);
+  const [activeGoalRecapId, setActiveGoalRecapId] = useState<MathObjectiveId | null>(null);
 
   const [isMuted, setIsMuted] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -101,68 +126,93 @@ export default function App() {
   const [activeHighlightCue, setActiveHighlightCue] = useState<HighlightCueId | null>(null);
   const [timedHighlightCue, setTimedHighlightCue] = useState<HighlightCueId | null>(null);
 
-  // Stage 1 state (Gian hàng khăn piêu)
+  // Stage 1 state (Gian hàng khăn piêu — Nhịp 1 & Nhịp 2)
+  const initialStage1Ref = useRef<ReturnType<typeof createInitialStage1Data> | null>(null);
+  if (!initialStage1Ref.current) {
+    initialStage1Ref.current = createInitialStage1Data();
+  }
+  const [stage1TargetCount, setStage1TargetCount] = useState<4 | 6>(
+    () => initialStage1Ref.current!.targetCount,
+  );
+  const [stage1RackConfigs, setStage1RackConfigs] = useState<RackConfig[]>(
+    () => initialStage1Ref.current!.rackConfigs,
+  );
+  const [stage1Beat, setStage1Beat] = useState<'1_1' | '1_2'>('1_1');
+  const [stage1PrepLocked, setStage1PrepLocked] = useState(false);
   const [selectedRackId, setSelectedRackId] = useState<RackId | null>(null);
-  const [scarves, setScarves] = useState<ScarfItem[]>(() => createInitialScarves());
+  const [scarves, setScarves] = useState<ScarfItem[]>(() => initialStage1Ref.current!.scarves);
   const [stage1RevealedFrames, setStage1RevealedFrames] = useState<number>(0);
-  const [stage1Phase, setStage1Phase] = useState<'intro' | 'choose' | 'hang'>('intro');
-  const [stage1GuidedHang, setStage1GuidedHang] = useState<boolean>(false);
+  const [stage1GuidedHang, setStage1GuidedHang] = useState(false);
   const [stage1Completed, setStage1Completed] = useState(false);
 
-  // Stage 2 state (Gian hàng bánh giầy)
-  const [trays, setTrays] = useState<BambooTray[]>(() => createInitialTrays());
-  const [trayFoundSuccess, setTrayFoundSuccess] = useState(false);
-  const [leaves, setLeaves] = useState<LeafItem[]>(() => createInitialLeaves());
-  const [stage2LeavesWrongCount, setStage2LeavesWrongCount] = useState<number>(0);
-  const [highlightPlate, setHighlightPlate] = useState<'left' | 'right' | null>(null);
-  const [plateCakes, setPlateCakes] = useState<CakeItem[]>(() => createInitialPlatesCakes());
-  const [isAnimatingCakesToMet, setIsAnimatingCakesToMet] = useState(false);
-  const [animatedCakeIds, setAnimatedCakeIds] = useState<string[]>([]);
-  const [distributionCakes, setDistributionCakes] = useState<CakeItem[]>([]);
-  const [isBoxClosed, setIsBoxClosed] = useState(false);
+  // Stage 2 state (Gian hàng ẩm thực Thái — Cơm lam, 4 Nhịp)
+  const initialStage2Ref = useRef<ReturnType<typeof createInitialComLamState> | null>(null);
+  if (!initialStage2Ref.current) {
+    initialStage2Ref.current = createInitialComLamState();
+  }
+  const [comLamBaskets, setComLamBaskets] = useState<ComLamBasket[]>(
+    () => initialStage2Ref.current!.baskets,
+  );
+  const [comLamTubes, setComLamTubes] = useState<ComLamTube[]>(
+    () => initialStage2Ref.current!.tubes,
+  );
+  const [revealedWrongBasketId, setRevealedWrongBasketId] = useState<string | null>(null);
+  const [isBeat1Locked, setIsBeat1Locked] = useState(false);
+  const [basketZeroSuccess, setBasketZeroSuccess] = useState(false);
+  const [isRowSortLocked, setIsRowSortLocked] = useState(false);
+  const [beat23Phase, setBeat23Phase] = useState<Beat23Phase>('ask-sum');
+  const [sumChoices, setSumChoices] = useState<number[]>(() => createNumberChoices(5, [4, 5, 6]));
+  const [isSumLocked, setIsSumLocked] = useState(false);
+  const [isSplitLocked, setIsSplitLocked] = useState(false);
+  const [isBagClosed, setIsBagClosed] = useState(false);
+  const [beat24Completed, setBeat24Completed] = useState(false);
 
-  // Stage 3 state (Sân tung còn)
-  const [sortBalls, setSortBalls] = useState<SortConBallItem[]>(() => createInitialSortBalls());
-  const [stage3Beat1Phase, setStage3Beat1Phase] = useState<'intro' | 'sorting' | 'throwing'>('intro');
-  const [sortSuccess, setSortSuccess] = useState(false);
-  const [conBalls, setConBalls] = useState<ConBallItem[]>(() => createInitialConBalls());
+  // Stage 3 state (Sân tung còn — Nhịp 1, Nhịp 2 & Thu nhặt)
+  const [stage3Balls, setStage3Balls] = useState<ConBallItem[]>(() => createInitialStage3Balls());
+  const stage3BallsRef = useRef<ConBallItem[]>(stage3Balls);
+  stage3BallsRef.current = stage3Balls;
+  const [stage3SubPhase, setStage3SubPhase] = useState<Stage3SubPhase>('beat1-prep');
+  const [cameraPan, setCameraPan] = useState<'play' | 'far'>('play');
+  const [basketOpen, setBasketOpen] = useState(true);
+  const [lidProgress, setLidProgress] = useState(1);
+  const lidProgressRef = useRef(1);
+  const [stage3CameraHint, setStage3CameraHint] = useState<'far' | 'play' | null>(null);
   const [isConInteractionLocked, setIsConInteractionLocked] = useState(false);
-  const [stage3Completed, setStage3Completed] = useState(false);
-  const [conPromptPhase, setConPromptPhase] = useState<'ready' | 'finishing'>('ready');
   const [flyingBall, setFlyingBall] = useState<FlyingBallState | null>(null);
   const [xuongTarget, setXuongTarget] = useState<XuongTarget>('wait');
-  const [xuongPoseOverride, setXuongPoseOverride] = useState<'pickup' | 'carry' | 'throw' | null>(
-    null,
-  );
+  const [xuongPoseOverride, setXuongPoseOverride] = useState<'pickup' | 'carry' | 'throw' | null>(null);
   const [xuongIsWalking, setXuongIsWalking] = useState(false);
   const [heldBallVariant, setHeldBallVariant] = useState<number | null>(null);
-  const [heldBallNumber, setHeldBallNumber] = useState<number | null>(null);
 
   const speechHandleRef = useRef<SpeakSequenceHandle | null>(null);
   const timersRef = useRef<number[]>([]);
   const rafRef = useRef<number | null>(null);
+  const lidRafRef = useRef<number | null>(null);
   const zoomRafRef = useRef<number | null>(null);
-  const hasMovedConBallInBeat32Ref = useRef<boolean>(false);
-  const conHintTimerRef = useRef<number | null>(null);
   const throwTokenRef = useRef<number>(0);
+  const goalRecapAfterRef = useRef<(() => void) | null>(null);
 
   const clearTimersAndSpeech = useCallback(() => {
     throwTokenRef.current += 1;
     speechHandleRef.current?.cancel();
     speechHandleRef.current = null;
+    goalRecapAfterRef.current = null;
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
-    if (conHintTimerRef.current !== null) {
-      window.clearTimeout(conHintTimerRef.current);
-      conHintTimerRef.current = null;
-    }
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
+    if (lidRafRef.current !== null) {
+      cancelAnimationFrame(lidRafRef.current);
+      lidRafRef.current = null;
+    }
     setActiveHighlightCue(null);
     setTimedHighlightCue(null);
-    setHighlightPlate(null);
+    setActiveGoalRecapId(null);
+    setRevealedWrongBasketId(null);
+    setIsBeat1Locked(false);
+    setStage3CameraHint(null);
     setXuongIsWalking(false);
     setIsSpeaking(false);
     setIsAudioPlaying(false);
@@ -226,9 +276,41 @@ export default function App() {
     });
   }, []);
 
+  const recordObjectiveAndPlayRecap = useCallback(
+    (objectiveId: MathObjectiveId, onAfterRecap: () => void) => {
+      setCompletedObjectives((prev) => markObjectiveCompleted(prev, objectiveId));
+      setActiveGoalRecapId(objectiveId);
+      const finish = () => {
+        goalRecapAfterRef.current = null;
+        setActiveGoalRecapId(null);
+        onAfterRecap();
+      };
+      goalRecapAfterRef.current = finish;
+      runSpeech([GOAL_RECAP_VOICES[objectiveId]], finish);
+    },
+    [runSpeech],
+  );
+
+  const completeAreaAndPromptReturn = useCallback(
+    (area: AreaId) => {
+      const nextCompleted = markAreaCompleted(completedAreas, area);
+      setCompletedAreas(nextCompleted);
+      const nextPrompt = getAreaReturnPrompt(nextCompleted);
+      setReadyToReturnArea(area);
+      runSpeech([{ id: nextPrompt.voiceId, text: nextPrompt.text }]);
+    },
+    [completedAreas, runSpeech],
+  );
+
   const animateThrow = useCallback(
     (
-      ball: { id: string; colorVariant: number; numberBadge?: number },
+      ball: {
+        id: string;
+        colorVariant: number;
+        landingTarget: 'near' | 'far';
+        landingWorldX: number;
+        landingWorldY: number;
+      },
       passThroughHoop: boolean,
       token: number,
     ): Promise<boolean> => {
@@ -237,12 +319,12 @@ export default function App() {
           resolve(false);
           return;
         }
-        // Throwing wrist origin when Xương stands behind fixed line at left: 34.5%, bottom: 32%
-        const origin = { x: 31.9, y: 49.7 };
+        // Throwing wrist origin in 1840x720 world when Xương stands at left: 58.6%, bottom: 30%
+        const origin = { x: 56.2, y: 44.0 };
         playSfx('throw');
         let playedScoreChime = false;
         const start = performance.now();
-        const duration = 760;
+        const duration = 740;
         const tick = (now: number) => {
           if (throwTokenRef.current !== token) {
             setFlyingBall(null);
@@ -257,11 +339,13 @@ export default function App() {
           setFlyingBall({
             id: ball.id,
             colorVariant: ball.colorVariant,
-            numberBadge: ball.numberBadge,
             progress,
             startX: origin.x,
             startY: origin.y,
             passThroughHoop,
+            landingTarget: ball.landingTarget,
+            landingWorldX: ball.landingWorldX,
+            landingWorldY: ball.landingWorldY,
           });
           if (progress < 1) {
             rafRef.current = requestAnimationFrame(tick);
@@ -278,58 +362,144 @@ export default function App() {
 
   const performConThrows = useCallback(
     async (
-      items: Array<{ id: string; colorVariant: number; zoneX: number; numberBadge?: number }>,
-      passFlags: boolean[],
+      items: Array<{
+        id: string;
+        colorVariant: number;
+        landingTarget: 'near' | 'far';
+        landingCoord: { x: number; y: number };
+        passThroughHoop: boolean;
+      }>,
       token: number,
       onPickBall: (id: string) => void,
+      onFlyBall: (id: string) => void,
+      onLandBall: (id: string, target: 'near' | 'far', coord: { x: number; y: number }) => void,
     ): Promise<boolean> => {
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
-        const toZoneMs = i === 0 ? 280 : 480;
+        const toBasketMs = i === 0 ? 280 : 420;
 
-        // Step 1: Walk from waiting spot or throwing line to this Quả Còn inside the ground zone
         setXuongPoseOverride(null);
         setHeldBallVariant(null);
-        setHeldBallNumber(null);
-        setXuongTarget({ zoneX: item.zoneX });
+        setXuongTarget('basket');
         setXuongIsWalking(true);
-        if (!(await waitForMs(toZoneMs, token))) return false;
+        if (!(await waitForMs(toBasketMs, token))) return false;
         setXuongIsWalking(false);
 
-        // Step 2: Bend down and pick up this Quả Còn into hand
         setXuongPoseOverride('pickup');
-        if (!(await waitForMs(260, token))) return false;
+        if (!(await waitForMs(220, token))) return false;
+        playSfx('pickup');
         onPickBall(item.id);
         setHeldBallVariant(item.colorVariant);
-        setHeldBallNumber(item.numberBadge ?? null);
-        if (!(await waitForMs(300, token))) return false;
+        if (!(await waitForMs(240, token))) return false;
 
-        // Step 3: Walk to the single fixed throwing line carrying the Quả Còn
         setXuongPoseOverride('carry');
         setXuongTarget('mark');
         setXuongIsWalking(true);
-        if (!(await waitForMs(560, token))) return false;
+        if (!(await waitForMs(500, token))) return false;
         setXuongIsWalking(false);
 
-        // Step 4: Stop facing hoop, wind up & throw
-        if (!(await waitForMs(140, token))) return false;
+        if (!(await waitForMs(110, token))) return false;
         setXuongPoseOverride('throw');
-        if (!(await waitForMs(210, token))) return false;
+        if (!(await waitForMs(180, token))) return false;
 
         setHeldBallVariant(null);
-        setHeldBallNumber(null);
-        const ok = await animateThrow(item, Boolean(passFlags[i]), token);
+        onFlyBall(item.id);
+
+        // Compute landing point inside 1840x720 world percentages
+        const landingWorldX =
+          item.landingTarget === 'far'
+            ? 8.2 + (item.landingCoord.x / 100) * 21
+            : 40.2 + (item.landingCoord.x / 100) * 14.2;
+        const landingWorldY =
+          item.landingTarget === 'far'
+            ? 58 + (item.landingCoord.y / 100) * 26
+            : 57 + (item.landingCoord.y / 100) * 25;
+
+        const ok = await animateThrow(
+          {
+            id: item.id,
+            colorVariant: item.colorVariant,
+            landingTarget: item.landingTarget,
+            landingWorldX,
+            landingWorldY,
+          },
+          item.passThroughHoop,
+          token,
+        );
         if (!ok) return false;
 
+        onLandBall(item.id, item.landingTarget, item.landingCoord);
         setXuongPoseOverride(null);
-        if (!(await waitForMs(160, token))) return false;
+        if (!(await waitForMs(140, token))) return false;
       }
       return true;
     },
     [animateThrow, waitForMs],
   );
 
-  // Sync mute state & soft ambient festival music immediately
+  const setSyncedLidProgress = useCallback((val: number) => {
+    lidProgressRef.current = val;
+    setLidProgress(val);
+  }, []);
+
+  const animateStage3Lid = useCallback(
+    async (
+      open: boolean,
+      token: number,
+      opts: { walkBackToWait?: boolean } = {},
+    ): Promise<boolean> => {
+      if (throwTokenRef.current !== token) return false;
+      const targetProgress = open ? 1 : 0;
+      const startProgress = lidProgressRef.current;
+
+      setXuongPoseOverride(null);
+      setXuongTarget('basket');
+      setXuongIsWalking(true);
+      if (!(await waitForMs(300, token))) return false;
+      setXuongIsWalking(false);
+
+      setXuongPoseOverride('pickup');
+      playSfx('lid');
+
+      const ok = await new Promise<boolean>((resolve) => {
+        const start = performance.now();
+        const duration = 380;
+        const tick = (now: number) => {
+          if (throwTokenRef.current !== token) {
+            resolve(false);
+            return;
+          }
+          const t = Math.min(1, (now - start) / duration);
+          const nextVal = startProgress + (targetProgress - startProgress) * t;
+          setSyncedLidProgress(nextVal);
+          if (t < 1) {
+            lidRafRef.current = requestAnimationFrame(tick);
+          } else {
+            lidRafRef.current = null;
+            setSyncedLidProgress(targetProgress);
+            resolve(true);
+          }
+        };
+        lidRafRef.current = requestAnimationFrame(tick);
+      });
+
+      if (!ok || throwTokenRef.current !== token) return false;
+      setBasketOpen(open);
+      setXuongPoseOverride(null);
+
+      if (opts.walkBackToWait !== false) {
+        setXuongTarget('wait');
+        setXuongIsWalking(true);
+        if (!(await waitForMs(300, token))) return false;
+        setXuongIsWalking(false);
+      }
+
+      return true;
+    },
+    [setSyncedLidProgress, waitForMs],
+  );
+
+  // Sync mute state & ambient sound
   useEffect(() => {
     setVoiceMuted(isMuted);
     setAmbientMusicActive(!isMuted);
@@ -337,9 +507,7 @@ export default function App() {
 
   useEffect(() => {
     const unlock = () => {
-      if (!isMuted) {
-        setAmbientMusicActive(true);
-      }
+      if (!isMuted) setAmbientMusicActive(true);
     };
     window.addEventListener('pointerdown', unlock, { passive: true });
     return () => {
@@ -348,7 +516,6 @@ export default function App() {
     };
   }, [isMuted]);
 
-  // Sync document.body.dataset.state for shell inspection
   useEffect(() => {
     if (stage === 'PANORAMA' && panoramaPhase === 'festival-intro') {
       document.body.dataset.state = 'title';
@@ -359,7 +526,7 @@ export default function App() {
     }
   }, [stage, panoramaPhase]);
 
-  // Trigger panorama intro / tour / return / ending sequences
+  // Panorama sequences
   useEffect(() => {
     if (stage !== 'PANORAMA') return;
     clearTimersAndSpeech();
@@ -392,68 +559,71 @@ export default function App() {
     };
   }, [stage, panoramaRunId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Trigger close-up stage entry voice & scripted sequences
+  // Stage entry sequences
   useEffect(() => {
     if (stage === 'PANORAMA') return;
     clearTimersAndSpeech();
 
     if (stage === 'STAGE_1_THO_CAM') {
-      setStage1GuidedHang(false);
+      const data = createInitialStage1Data();
+      setStage1TargetCount(data.targetCount);
+      setStage1RackConfigs(data.rackConfigs);
+      setScarves(data.scarves);
+      setSelectedRackId(null);
+      setStage1Beat('1_1');
+      setStage1PrepLocked(false);
       setStage1RevealedFrames(0);
-      setStage1Phase('intro');
-      runSpeech(VOICE_SCRIPTS.STAGE_1_INTRO, () => {
-        setStage1RevealedFrames(3);
-        setStage1Phase('choose');
-        runSpeech(VOICE_SCRIPTS.STAGE_1_CHOOSE_FRAME);
-      });
-    } else if (stage === 'STAGE_2_1_MET_TRONG') {
+      setStage1GuidedHang(false);
+      setStage1Completed(false);
+
+      runSpeech(getStage1PrepVoice(data.targetCount));
+    } else if (stage === 'STAGE_2_1_CHON_GIO') {
+      const init = createInitialComLamState();
+      setComLamBaskets(init.baskets);
+      setComLamTubes(init.tubes);
+      setRevealedWrongBasketId(null);
+      setIsBeat1Locked(false);
+      setBasketZeroSuccess(false);
+      setIsRowSortLocked(false);
+      setBeat23Phase('ask-sum');
+      setSumChoices(createNumberChoices(5, [4, 5, 6]));
+      setIsSumLocked(false);
+      setIsSplitLocked(false);
+      setIsBagClosed(false);
+      setBeat24Completed(false);
       runSpeech(VOICE_SCRIPTS.STAGE_2_1_INTRO);
-    } else if (stage === 'STAGE_2_2_LA_CHUOI') {
-      setStage2LeavesWrongCount(0);
-      setHighlightPlate(null);
+    } else if (stage === 'STAGE_2_2_XEP_GIO') {
+      setIsRowSortLocked(false);
       runSpeech(VOICE_SCRIPTS.STAGE_2_2_INTRO);
-    } else if (stage === 'STAGE_2_3_CHIA_BANH') {
-      runSpeech(VOICE_SCRIPTS.STAGE_2_3_INTRO);
-    } else if (stage === 'STAGE_3_1_SAP_XEP') {
-      setSortBalls(createInitialSortBalls());
-      setSortSuccess(false);
-      setStage3Beat1Phase('intro');
-      setConBalls(createInitialConBalls());
+    } else if (stage === 'STAGE_2_3_GOM_COM') {
+      setBeat23Phase('ask-sum');
+      setSumChoices(createNumberChoices(5, [4, 5, 6]));
+      setIsSumLocked(false);
+      runSpeech(VOICE_SCRIPTS.STAGE_2_3_ASK_TOTAL);
+    } else if (stage === 'STAGE_2_4_CHIA_COM') {
+      setIsSplitLocked(false);
+      setIsBagClosed(false);
+      setBeat24Completed(false);
+      runSpeech(VOICE_SCRIPTS.STAGE_2_4_INTRO);
+    } else if (stage === 'STAGE_3_1_CHUAN_BI') {
+      const initBalls = createInitialStage3Balls();
+      setStage3Balls(initBalls);
+      setStage3SubPhase('beat1-prep');
+      setCameraPan('play');
+      setBasketOpen(true);
+      setSyncedLidProgress(1);
+      setStage3CameraHint(null);
       setIsConInteractionLocked(false);
-      setStage3Completed(false);
-      setConPromptPhase('ready');
       setFlyingBall(null);
       setXuongTarget('wait');
       setXuongPoseOverride(null);
       setXuongIsWalking(false);
       setHeldBallVariant(null);
-      setHeldBallNumber(null);
-      hasMovedConBallInBeat32Ref.current = false;
 
-      runSpeech(VOICE_SCRIPTS.STAGE_3_1_INTRO, () => {
-        setStage3Beat1Phase('sorting');
-        runSpeech(VOICE_SCRIPTS.STAGE_3_1_TASK);
-      });
-    } else if (stage === 'STAGE_3_2_TUNG_CON') {
-      setStage3Completed(false);
-      setConPromptPhase('ready');
-      setIsConInteractionLocked(false);
-      setXuongTarget('wait');
-      setXuongPoseOverride(null);
-      setXuongIsWalking(false);
-      setHeldBallVariant(null);
-      setHeldBallNumber(null);
-      hasMovedConBallInBeat32Ref.current = false;
-
-      runSpeech(VOICE_SCRIPTS.STAGE_3_2_ASK, () => {
-        if (!hasMovedConBallInBeat32Ref.current) {
-          conHintTimerRef.current = scheduleTimeout(() => {
-            if (!hasMovedConBallInBeat32Ref.current) {
-              runSpeech(VOICE_SCRIPTS.STAGE_3_2_PLACE_HINT);
-            }
-          }, 5000);
-        }
-      });
+      runSpeech([
+        ...VOICE_SCRIPTS.STAGE_3_1_INTRO,
+        ...VOICE_SCRIPTS.STAGE_3_1_PREP,
+      ]);
     }
 
     return () => {
@@ -461,9 +631,16 @@ export default function App() {
     };
   }, [stage]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const handleSkipIntroToChooseArea = () => {
+    if (stage !== 'PANORAMA' || zoomState !== null) return;
+    if (panoramaPhase !== 'festival-intro' && panoramaPhase !== 'area-tour') return;
+    clearTimersAndSpeech();
+    setPanoramaPhase('choose-area');
+    runSpeech(VOICE_SCRIPTS.CHOOSE_AREA_FIRST);
+  };
+
   const handleSelectArea = (area: AreaId) => {
-    if (zoomState !== null) return;
-    if (stage !== 'PANORAMA') return;
+    if (zoomState !== null || stage !== 'PANORAMA') return;
     if (panoramaPhase !== 'choose-area' && panoramaPhase !== 'return-choose') return;
     if (!canSelectArea(completedAreas, area)) return;
 
@@ -484,17 +661,12 @@ export default function App() {
   };
 
   const handleReturnToPanorama = () => {
-    const returnArea = readyToReturnArea ?? recapArea;
+    const returnArea = readyToReturnArea;
     if (zoomState !== null || !returnArea) return;
     const allDone = areAllAreasCompleted(completedAreas);
 
     clearTimersAndSpeech();
     setReadyToReturnArea(null);
-    setRecapArea(null);
-    setRecapCards([]);
-    setRecapRevealedCount(0);
-    setRecapActiveCardIndex(null);
-    setRecapVoiceDone(false);
     setZoomState({ direction: 'out', area: returnArea, active: false });
     setPanoramaPhase(allDone ? 'ending' : 'return-choose');
     setStage('PANORAMA');
@@ -507,25 +679,8 @@ export default function App() {
     });
   };
 
-  const handleReplayRecap = () => {
-    if (!recapArea || recapCards.length === 0) return;
-    const clips = buildRecapVoiceClips(recapCards, { includeOpening: false });
-    setRecapRevealedCount(recapCards.length);
-    setRecapActiveCardIndex(0);
-    runSpeech(
-      clips,
-      () => {
-        setRecapActiveCardIndex(null);
-        setRecapVoiceDone(true);
-      },
-      (_clip, idx) => {
-        setRecapActiveCardIndex(idx);
-      },
-    );
-  };
-
   const handleReplayVoice = () => {
-    // Replaying voice NEVER resets stage state or placed items
+    // Replaying voice NEVER alters state, resets placed items, or restarts throws
     if (stage === 'PANORAMA') {
       if (panoramaPhase === 'festival-intro') {
         runSpeech(VOICE_SCRIPTS.FESTIVAL_INTRO, () => {
@@ -550,8 +705,11 @@ export default function App() {
       return;
     }
 
-    if (recapArea) {
-      handleReplayRecap();
+    if (activeGoalRecapId !== null) {
+      const pending = goalRecapAfterRef.current;
+      runSpeech([GOAL_RECAP_VOICES[activeGoalRecapId]], () => {
+        pending?.();
+      });
       return;
     }
 
@@ -562,39 +720,41 @@ export default function App() {
     }
 
     if (stage === 'STAGE_1_THO_CAM') {
-      if (stage1Completed) runSpeech(VOICE_SCRIPTS.STAGE_1_SUCCESS);
-      else if (stage1Phase === 'intro') {
-        runSpeech(VOICE_SCRIPTS.STAGE_1_INTRO, () => {
-          setStage1RevealedFrames(3);
-          setStage1Phase('choose');
-          runSpeech(VOICE_SCRIPTS.STAGE_1_CHOOSE_FRAME);
-        });
-      } else if (stage1Phase === 'choose') runSpeech(VOICE_SCRIPTS.STAGE_1_CHOOSE_FRAME);
-      else runSpeech(VOICE_SCRIPTS.STAGE_1_GUIDE_HANG);
-    } else if (stage === 'STAGE_2_1_MET_TRONG') runSpeech(VOICE_SCRIPTS.STAGE_2_1_INTRO);
-    else if (stage === 'STAGE_2_2_LA_CHUOI') runSpeech(VOICE_SCRIPTS.STAGE_2_2_INTRO);
-    else if (stage === 'STAGE_2_3_CHIA_BANH') {
-      runSpeech(isBoxClosed ? VOICE_SCRIPTS.STAGE_2_3_SUCCESS : VOICE_SCRIPTS.STAGE_2_3_INTRO);
-    } else if (stage === 'STAGE_3_1_SAP_XEP') {
-      if (stage3Beat1Phase === 'throwing' || isConInteractionLocked) return;
-      if (stage3Beat1Phase === 'intro') {
-        runSpeech(VOICE_SCRIPTS.STAGE_3_1_INTRO, () => {
-          setStage3Beat1Phase('sorting');
-          runSpeech(VOICE_SCRIPTS.STAGE_3_1_TASK);
-        });
+      if (stage1Beat === '1_1') {
+        runSpeech(getStage1PrepVoice(stage1TargetCount));
+      } else if (!selectedRackId) {
+        runSpeech([
+          ...VOICE_SCRIPTS.STAGE_1_2_INTRO,
+          ...VOICE_SCRIPTS.STAGE_1_2_CHOOSE_FRAME,
+        ]);
       } else {
-        runSpeech(VOICE_SCRIPTS.STAGE_3_1_TASK);
+        runSpeech(VOICE_SCRIPTS.STAGE_1_2_GUIDE_HANG);
       }
-    } else if (stage === 'STAGE_3_2_TUNG_CON') {
-      if (stage3Completed) {
-        runSpeech(VOICE_SCRIPTS.STAGE_3_SUCCESS);
-      } else if (!isConInteractionLocked && conPromptPhase === 'ready') {
-        if (conHintTimerRef.current !== null) {
-          window.clearTimeout(conHintTimerRef.current);
-          conHintTimerRef.current = null;
-        }
-        runSpeech(VOICE_SCRIPTS.STAGE_3_2_ASK);
+    } else if (stage === 'STAGE_2_1_CHON_GIO') {
+      setRevealedWrongBasketId(null);
+      setIsBeat1Locked(false);
+      runSpeech(VOICE_SCRIPTS.STAGE_2_1_INTRO);
+    } else if (stage === 'STAGE_2_2_XEP_GIO') {
+      runSpeech(VOICE_SCRIPTS.STAGE_2_2_INTRO);
+    } else if (stage === 'STAGE_2_3_GOM_COM') {
+      if (beat23Phase === 'ask-sum') runSpeech(VOICE_SCRIPTS.STAGE_2_3_ASK_TOTAL);
+      else if (beat23Phase === 'merge-tubes') runSpeech(VOICE_SCRIPTS.STAGE_2_3_MERGE_TASK);
+    } else if (stage === 'STAGE_2_4_CHIA_COM') {
+      runSpeech(beat24Completed ? VOICE_SCRIPTS.STAGE_2_4_CONFIRM : VOICE_SCRIPTS.STAGE_2_4_INTRO);
+    } else if (stage === 'STAGE_3_1_CHUAN_BI') {
+      if (
+        isConInteractionLocked ||
+        stage3SubPhase === 'beat1-throw' ||
+        stage3SubPhase === 'beat2-auto-prep' ||
+        stage3SubPhase === 'beat2-throw' ||
+        stage3SubPhase === 'closing-basket'
+      ) {
+        return;
       }
+      if (stage3SubPhase === 'beat1-prep') runSpeech(VOICE_SCRIPTS.STAGE_3_1_PREP);
+      else if (stage3SubPhase === 'beat2-prep') runSpeech(VOICE_SCRIPTS.STAGE_3_2_PREP);
+      else if (stage3SubPhase === 'collect') runSpeech(VOICE_SCRIPTS.STAGE_3_COLLECT_PROMPT);
+      else if (stage3SubPhase === 'completed') runSpeech(VOICE_SCRIPTS.STAGE_3_ENDING);
     }
   };
 
@@ -605,97 +765,88 @@ export default function App() {
       zoomRafRef.current = null;
     }
     setCompletedAreas(createInitialCompletedAreas());
+    setCompletedObjectives(createInitialCompletedObjectives());
     setZoomState(null);
     setReadyToReturnArea(null);
-    setRecapArea(null);
-    setRecapCards([]);
-    setRecapRevealedCount(0);
-    setRecapActiveCardIndex(null);
-    setRecapVoiceDone(false);
+    const s1 = createInitialStage1Data();
+    setStage1TargetCount(s1.targetCount);
+    setStage1RackConfigs(s1.rackConfigs);
+    setScarves(s1.scarves);
+    setStage1Beat('1_1');
+    setStage1PrepLocked(false);
     setSelectedRackId(null);
-    setScarves(createInitialScarves());
     setStage1RevealedFrames(0);
-    setStage1Phase('intro');
     setStage1GuidedHang(false);
     setStage1Completed(false);
-    setTrays(createInitialTrays());
-    setTrayFoundSuccess(false);
-    setLeaves(createInitialLeaves());
-    setStage2LeavesWrongCount(0);
-    setHighlightPlate(null);
-    setPlateCakes(createInitialPlatesCakes());
-    setIsAnimatingCakesToMet(false);
-    setAnimatedCakeIds([]);
-    setDistributionCakes([]);
-    setIsBoxClosed(false);
-    setSortBalls(createInitialSortBalls());
-    setStage3Beat1Phase('intro');
-    setSortSuccess(false);
-    setConBalls(createInitialConBalls());
+    const initStage2 = createInitialComLamState();
+    setComLamBaskets(initStage2.baskets);
+    setComLamTubes(initStage2.tubes);
+    setRevealedWrongBasketId(null);
+    setIsBeat1Locked(false);
+    setBasketZeroSuccess(false);
+    setIsRowSortLocked(false);
+    setBeat23Phase('ask-sum');
+    setSumChoices(createNumberChoices(5, [4, 5, 6]));
+    setIsSumLocked(false);
+    setIsSplitLocked(false);
+    setIsBagClosed(false);
+    setBeat24Completed(false);
+    setStage3Balls(createInitialStage3Balls());
+    setStage3SubPhase('beat1-prep');
+    setCameraPan('play');
+    setBasketOpen(true);
+    setSyncedLidProgress(1);
+    setStage3CameraHint(null);
     setIsConInteractionLocked(false);
-    setStage3Completed(false);
-    setConPromptPhase('ready');
     setFlyingBall(null);
     setXuongTarget('wait');
     setXuongPoseOverride(null);
     setXuongIsWalking(false);
     setHeldBallVariant(null);
-    setHeldBallNumber(null);
-    hasMovedConBallInBeat32Ref.current = false;
     setPanoramaPhase('festival-intro');
     setStage('PANORAMA');
     setPanoramaRunId((id) => id + 1);
   };
 
-  // Helper called when any of the 3 areas finishes its final activity:
-  // Hoàn thành nhiệm vụ → Quan sát thành quả → Nhắc lại kiến thức → Bấm “Đi chơi tiếp” / “Về lễ hội”
-  const completeAreaAndPromptReturn = (
-    area: AreaId,
-    confirmClips: VoiceClip[],
-    cards: RecapCardData[],
-  ) => {
-    const nextCompleted = markAreaCompleted(completedAreas, area);
-    setCompletedAreas(nextCompleted);
+  // --- Stage 1 Handlers ---
+  const handleMoveScarfToPrep = (scarfId: string, dropPos?: { x: number; y: number }) => {
+    if (stage1Beat !== '1_1' || stage1PrepLocked) return;
+    setScarves((prev) => moveScarfToPrep(prev, scarfId, dropPos));
+  };
 
-    runSpeech(confirmClips, () => {
-      scheduleTimeout(() => {
-        const recapClips = buildRecapVoiceClips(cards, { includeOpening: true });
-        setReadyToReturnArea(area);
-        setRecapArea(area);
-        setRecapCards(cards);
-        setRecapRevealedCount(0);
-        setRecapActiveCardIndex(null);
-        setRecapVoiceDone(false);
+  const handleReturnScarfToPool = (scarfId: string) => {
+    if (stage1Beat !== '1_1' || stage1PrepLocked) return;
+    setScarves((prev) => returnScarfToPool(prev, scarfId));
+  };
 
-        runSpeech(
-          recapClips,
-          () => {
-            setRecapRevealedCount(cards.length);
-            setRecapActiveCardIndex(null);
-            setRecapVoiceDone(true);
-          },
-          (_clip, clipIndex) => {
-            if (clipIndex === 0) {
-              setRecapRevealedCount(0);
-              setRecapActiveCardIndex(null);
-            } else {
-              const cardIdx = clipIndex - 1;
-              setRecapRevealedCount((prev) => Math.max(prev, cardIdx + 1));
-              setRecapActiveCardIndex(cardIdx);
-            }
-          },
-        );
-      }, 650);
+  const handleCheckStage1Prep = () => {
+    if (stage1Beat !== '1_1' || stage1PrepLocked) return;
+    const res = evaluateStage1Prep(scarves, stage1TargetCount);
+    if (!res.isCorrect) {
+      playSfx('tryagain');
+      runSpeech([{ id: res.feedbackVoiceId, text: res.feedbackText }]);
+      return;
+    }
+
+    playSfx('success');
+    setStage1PrepLocked(true);
+
+    recordObjectiveAndPlayRecap('kp-1', () => {
+      setScarves((prev) => finalizeStage1PrepScarves(prev));
+      setStage1Beat('1_2');
+      setStage1RevealedFrames(3);
+      runSpeech([
+        ...VOICE_SCRIPTS.STAGE_1_2_INTRO,
+        ...VOICE_SCRIPTS.STAGE_1_2_CHOOSE_FRAME,
+      ]);
     });
   };
 
-  // --- Stage 1 Handlers ---
   const handleSelectRack = (rackId: RackId) => {
-    if (stage1Completed) return;
-    setStage1Phase('hang');
+    if (stage1Beat !== '1_2' || stage1Completed) return;
     if (!stage1GuidedHang) {
       setStage1GuidedHang(true);
-      runSpeech(VOICE_SCRIPTS.STAGE_1_GUIDE_HANG);
+      runSpeech(VOICE_SCRIPTS.STAGE_1_2_GUIDE_HANG);
     }
     if (selectedRackId !== rackId) {
       setSelectedRackId(rackId);
@@ -704,18 +855,18 @@ export default function App() {
   };
 
   const handleHangScarf = (scarfId: string, rackId: RackId, hookIndex: number) => {
-    if (stage1Completed) return;
+    if (stage1Beat !== '1_2' || stage1Completed) return;
     setScarves((prev) => moveScarfToHook(prev, scarfId, rackId, hookIndex));
   };
 
   const handleReturnScarf = (scarfId: string) => {
-    if (stage1Completed) return;
+    if (stage1Beat !== '1_2' || stage1Completed) return;
     setScarves((prev) => returnScarfToTable(prev, scarfId));
   };
 
   const handleCheckStage1 = () => {
-    if (stage1Completed) return;
-    const result = evaluateStage1(selectedRackId, scarves);
+    if (stage1Beat !== '1_2' || stage1Completed) return;
+    const result = evaluateStage1(selectedRackId, scarves, stage1TargetCount);
     if (!result.isCorrect) {
       playSfx('tryagain');
       runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }]);
@@ -724,233 +875,440 @@ export default function App() {
 
     playSfx('success');
     setStage1Completed(true);
-    completeAreaAndPromptReturn(
-      'khan-pieu',
-      VOICE_SCRIPTS.STAGE_1_SUCCESS,
-      buildAreaRecapCards('khan-pieu', { scarves }),
-    );
+    recordObjectiveAndPlayRecap('kp-2', () => {
+      completeAreaAndPromptReturn('khan-pieu');
+    });
   };
 
-  // --- Stage 2 Handlers ---
-  const handleSelectTray = (trayId: TrayId) => {
-    if (trayFoundSuccess) return;
-    const result = evaluateStage2Tray(trayId);
-    setTrays((prev) =>
-      prev.map((t) =>
-        t.id === trayId ? { ...t, isOpen: true } : { ...t, isOpen: false },
-      ),
-    );
+  // --- Stage 2 Handlers (Cơm lam, 4 Nhịp) ---
+  const handleSelectBasketZero = (basketId: string) => {
+    if (basketZeroSuccess || isBeat1Locked) return;
+    const result = evaluateStage2BasketZero(basketId, comLamBaskets);
     if (!result.isCorrect) {
+      setIsBeat1Locked(true);
+      setRevealedWrongBasketId(basketId);
       playSfx('tryagain');
       runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }], () => {
-        setTrays((prev) =>
-          prev.map((t) => (t.id === trayId ? { ...t, isOpen: false } : t)),
-        );
+        setRevealedWrongBasketId(null);
+        setIsBeat1Locked(false);
       });
       return;
     }
 
     playSfx('success');
-    setTrayFoundSuccess(true);
-    runSpeech(VOICE_SCRIPTS.STAGE_2_1_SUCCESS, () => {
-      setStage('STAGE_2_2_LA_CHUOI');
+    setBasketZeroSuccess(true);
+    recordObjectiveAndPlayRecap('at-1', () => {
+      setComLamBaskets((prev) => prepareStage2RowBaskets(prev));
+      setStage('STAGE_2_2_XEP_GIO');
     });
   };
 
-  const handleMoveLeaf = (leafId: string, to: 'source' | 'met', x: number, y: number) => {
-    setHighlightPlate(null);
-    setLeaves((prev) => prev.map((l) => (l.id === leafId ? { ...l, location: to, x, y } : l)));
+  const handleSwapRowBasket = (draggedBasketId: string, targetRowIndex: 0 | 1 | 2 | 3) => {
+    if (isRowSortLocked) return;
+    setComLamBaskets((prev) => swapRowBaskets(prev, draggedBasketId, targetRowIndex));
   };
 
-  const handleCheckStage2Leaves = () => {
-    const result = evaluateStage2Leaves(leaves);
+  const handleCheckStage2RowSort = () => {
+    if (isRowSortLocked) return;
+    const result = evaluateStage2SortBaskets(comLamBaskets);
     if (!result.isCorrect) {
-      const nextWrongCount = stage2LeavesWrongCount + 1;
-      setStage2LeavesWrongCount(nextWrongCount);
       playSfx('tryagain');
       runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }]);
-      if (nextWrongCount >= 2) {
-        setHighlightPlate('left');
-        scheduleTimeout(() => {
-          setHighlightPlate('right');
-        }, 1200);
-        scheduleTimeout(() => {
-          setHighlightPlate(null);
-        }, 2400);
-      }
       return;
     }
 
-    setHighlightPlate(null);
     playSfx('success');
-    setIsAnimatingCakesToMet(true);
-
-    const cakes = [...plateCakes];
-    cakes.forEach((cake, idx) => {
-      scheduleTimeout(() => {
-        playSfx('place');
-        setAnimatedCakeIds((prev) => [...prev, cake.id]);
-      }, (idx + 1) * 165);
+    setIsRowSortLocked(true);
+    recordObjectiveAndPlayRecap('at-2', () => {
+      setComLamBaskets((prev) => retireLargeBaskets(prev));
+      setStage('STAGE_2_3_GOM_COM');
     });
+  };
 
-    const totalAnimMs = cakes.length * 165 + 300;
+  const handleSelectSumChoice = (val: number) => {
+    if (beat23Phase !== 'ask-sum' || isSumLocked) return;
+    const result = evaluateStage2ComLamSum(val);
+    if (!result.isCorrect) {
+      playSfx('tryagain');
+      runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }]);
+      return;
+    }
+
+    playSfx('success');
+    setIsSumLocked(true);
+    setBeat23Phase('merge-tubes');
     scheduleTimeout(() => {
-      runSpeech(VOICE_SCRIPTS.STAGE_2_2_SUCCESS, () => {
-        setDistributionCakes(createMetCakesFromLeaves(leaves));
-        setStage('STAGE_2_3_CHIA_BANH');
-      });
-    }, totalAnimMs);
+      runSpeech(VOICE_SCRIPTS.STAGE_2_3_MERGE_TASK);
+    }, 180);
   };
 
-  const handleMoveCake = (
-    cakeId: string,
-    to: 'met' | 'plate-serve' | 'box',
-    x: number,
-    y: number,
+  const handleMoveTubeInMerge = (tubeId: string, destinationBasketId: string) => {
+    if (beat23Phase !== 'merge-tubes') return;
+    setComLamTubes((prev) =>
+      moveComLamTubeInMerge(prev, comLamBaskets, tubeId, destinationBasketId),
+    );
+  };
+
+  const handleCheckStage2Merge = () => {
+    if (beat23Phase !== 'merge-tubes') return;
+    const result = evaluateStage2MergeComLam(comLamTubes, comLamBaskets);
+    if (!result.isCorrect) {
+      playSfx('tryagain');
+      runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }]);
+      return;
+    }
+
+    playSfx('success');
+    setBeat23Phase('completed');
+
+    recordObjectiveAndPlayRecap('at-3', () => {
+      setComLamBaskets((prev) => retireEmptySourceBaskets(prev));
+      setStage('STAGE_2_4_CHIA_COM');
+    });
+  };
+
+  const handleMoveTubeInSplit = (tubeId: string, destination: 'plate' | 'bag' | 'basket') => {
+    if (beat24Completed || isSplitLocked) return;
+    setComLamTubes((prev) =>
+      moveComLamTubeInSplit(prev, comLamBaskets, tubeId, destination),
+    );
+  };
+
+  const handleCheckStage2Split = () => {
+    if (beat24Completed || isSplitLocked) return;
+    const result = evaluateStage2SplitComLam(comLamTubes, comLamBaskets);
+    if (!result.isCorrect) {
+      playSfx('tryagain');
+      runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }]);
+      return;
+    }
+
+    playSfx('success');
+    setIsSplitLocked(true);
+    recordObjectiveAndPlayRecap('at-4', () => {
+      setIsBagClosed(true);
+      playSfx('lid');
+      setBeat24Completed(true);
+      runSpeech(VOICE_SCRIPTS.STAGE_2_4_CONFIRM, () => {
+        completeAreaAndPromptReturn('am-thuc');
+      });
+    });
+  };
+
+  // --- Stage 3 Handlers (Sân tung còn — Nhịp 1, Nhịp 2 & Thu nhặt) ---
+  const handleMoveStage3Ball = (
+    ballId: string,
+    to: 'ground-wait' | 'landed-near' | 'landed-far' | 'basket',
   ) => {
-    setDistributionCakes((prev) =>
-      prev.map((c) => (c.id === cakeId ? { ...c, location: to, x, y } : c)),
-    );
-  };
-
-  const handleCheckStage2Distribution = () => {
-    if (isBoxClosed) return;
-    const result = evaluateStage2Distribution(distributionCakes);
-    if (!result.isCorrect) {
-      playSfx('tryagain');
-      runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }]);
-      return;
-    }
-
-    playSfx('success');
-    setIsBoxClosed(true);
-    completeAreaAndPromptReturn(
-      'banh-giay',
-      VOICE_SCRIPTS.STAGE_2_3_SUCCESS,
-      buildAreaRecapCards('banh-giay'),
-    );
-  };
-
-  // --- Stage 3 Handlers ---
-  const handlePlaceSortBall = (ballId: string, slotIndex: 0 | 1 | 2 | null) => {
-    if (isConInteractionLocked || sortSuccess) return;
-    setSortBalls((prev) => placeSortConBall(prev, ballId, slotIndex));
-  };
-
-  const handleCheckStage3Sort = () => {
-    if (isConInteractionLocked || sortSuccess || stage3Beat1Phase === 'throwing') return;
-    const result = evaluateStage3SortBalls(sortBalls);
-    if (!result.isCorrect || !result.orderedBalls) {
-      playSfx('tryagain');
-      runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }]);
-      return;
-    }
-
-    playSfx('success');
-    setSortSuccess(true);
-    setStage3Beat1Phase('throwing');
-    setIsConInteractionLocked(true);
-
-    const token = throwTokenRef.current;
-    const throwItems = result.orderedBalls.map((b) => ({
-      id: b.id,
-      colorVariant: b.colorVariant,
-      zoneX: b.slotIndex === 0 ? 20 : b.slotIndex === 1 ? 50 : 80,
-      numberBadge: b.value,
-    }));
-
-    runSpeech(VOICE_SCRIPTS.STAGE_3_1_THROW_START, async () => {
-      if (throwTokenRef.current !== token) return;
-      const ok = await performConThrows(throwItems, [false, true, true], token, (pickedId) => {
-        setSortBalls((prev) =>
-          prev.map((b) => (b.id === pickedId ? { ...b, location: 'thrown' } : b)),
-        );
-      });
-      if (!ok || throwTokenRef.current !== token) return;
-
-      // Walk smoothly back to waiting spot on the right before Beat 2 begins
-      setXuongPoseOverride(null);
-      setHeldBallVariant(null);
-      setHeldBallNumber(null);
-      setXuongTarget('wait');
-      setXuongIsWalking(true);
-      if (!(await waitForMs(460, token))) return;
-      setXuongIsWalking(false);
-
-      setStage('STAGE_3_2_TUNG_CON');
-    });
-  };
-
-  const handleMoveConBall = (ballId: string, to: 'reserve' | 'xuong', x: number, y: number) => {
     if (isConInteractionLocked) return;
-    hasMovedConBallInBeat32Ref.current = true;
-    if (conHintTimerRef.current !== null) {
-      window.clearTimeout(conHintTimerRef.current);
-      conHintTimerRef.current = null;
+    if (
+      stage3SubPhase !== 'beat1-prep' &&
+      stage3SubPhase !== 'beat2-prep' &&
+      stage3SubPhase !== 'collect'
+    ) {
+      return;
     }
-    setConBalls((prev) =>
-      prev.map((b) => (b.id === ballId ? { ...b, location: to, x, y } : b)),
-    );
+
+    setStage3CameraHint(null);
+    setStage3Balls((prev) => {
+      if (to === 'basket') {
+        const mode =
+          stage3SubPhase === 'collect'
+            ? 'collect'
+            : stage3SubPhase === 'beat2-prep'
+              ? 'beat2-prep'
+              : 'beat1-prep';
+        return moveConBallToBasket(prev, ballId, mode);
+      }
+      return returnConBallFromBasket(prev, ballId);
+    });
   };
 
-  const handleCheckStage3Con = () => {
-    if (isConInteractionLocked || stage3Completed) return;
-    hasMovedConBallInBeat32Ref.current = true;
-    if (conHintTimerRef.current !== null) {
-      window.clearTimeout(conHintTimerRef.current);
-      conHintTimerRef.current = null;
-    }
-    const result = evaluateStage3ConBalls(conBalls);
-    if (!result.isCorrect) {
+  const makeThrowStateHandlers = () => ({
+    onPickBall: (pickedId: string) => {
+      setStage3Balls((prev) =>
+        prev.map((b) =>
+          b.id === pickedId
+            ? { ...b, location: 'in-hand', basketSlot: null, lockedStarterInBeat2: false }
+            : b,
+        ),
+      );
+    },
+    onFlyBall: (flyingId: string) => {
+      setStage3Balls((prev) =>
+        prev.map((b) =>
+          b.id === flyingId ? { ...b, location: 'flying', basketSlot: null } : b,
+        ),
+      );
+    },
+    onLandBall: (landedId: string, target: 'near' | 'far', coord: { x: number; y: number }) => {
+      const landingLoc = target === 'far' ? 'landed-far' : 'landed-near';
+      setStage3Balls((prev) =>
+        prev.map((b) =>
+          b.id === landedId
+            ? {
+                ...b,
+                location: landingLoc,
+                x: coord.x,
+                y: coord.y,
+                basketSlot: null,
+                lockedStarterInBeat2: false,
+                landedHome: { location: landingLoc, x: coord.x, y: coord.y },
+              }
+            : b,
+        ),
+      );
+    },
+  });
+
+  const handleCheckStage3Beat1Prep = () => {
+    if (stage3SubPhase !== 'beat1-prep' || isConInteractionLocked) return;
+    const res = evaluateStage3Beat1Prep(stage3Balls);
+    if (!res.isCorrect) {
       playSfx('tryagain');
-      runSpeech([{ id: result.feedbackVoiceId, text: result.feedbackText }]);
+      runSpeech([{ id: res.feedbackVoiceId, text: res.feedbackText }]);
       return;
     }
 
     playSfx('success');
     setIsConInteractionLocked(true);
-    setConPromptPhase('finishing');
+    setStage3SubPhase('beat1-recap');
 
     const token = throwTokenRef.current;
-    const addedItems = [...conBalls]
-      .filter((b) => b.location === 'xuong')
-      .sort((a, b) => a.x - b.x)
-      .map((b) => ({
-        id: b.id,
-        colorVariant: b.colorVariant,
-        zoneX: b.x,
-      }));
-
-    runSpeech(VOICE_SCRIPTS.STAGE_3_2_THROW_START, async () => {
+    recordObjectiveAndPlayRecap('tc-1', async () => {
       if (throwTokenRef.current !== token) return;
-      const ok = await performConThrows(addedItems, [true, false, true], token, (pickedId) => {
-        setConBalls((prev) =>
-          prev.map((b) => (b.id === pickedId ? { ...b, location: 'thrown' } : b)),
-        );
-      });
-      if (!ok || throwTokenRef.current !== token) return;
+      setStage3SubPhase('beat1-throw');
 
-      // Walk smoothly back to waiting spot after completing all 6 throws
+      const basketBalls = stage3BallsRef.current
+        .filter((b) => b.location === 'basket')
+        .sort((a, b) => (a.basketSlot ?? 0) - (b.basketSlot ?? 0));
+
+      let nearIdx = 0;
+      let farIdx = 0;
+      const throwItems = basketBalls.map((b, idx) => {
+        const isFar = idx === 1 || idx === 3;
+        const coord = isFar
+          ? STAGE_3_FAR_LANDING_COORDS[farIdx++]
+          : STAGE_3_NEAR_LANDING_COORDS[nearIdx++];
+        return {
+          id: b.id,
+          colorVariant: b.colorVariant,
+          landingTarget: (isFar ? 'far' : 'near') as 'near' | 'far',
+          landingCoord: coord,
+          passThroughHoop: isFar,
+        };
+      });
+
+      const handlers = makeThrowStateHandlers();
+      const threwOk = await performConThrows(
+        throwItems,
+        token,
+        handlers.onPickBall,
+        handlers.onFlyBall,
+        handlers.onLandBall,
+      );
+      if (!threwOk || throwTokenRef.current !== token) return;
+
+      // Transition seamlessly to Beat 2: Xương picks 1 unused ball from the ground and places it into the basket
+      setStage3SubPhase('beat2-auto-prep');
+      const starterBall = stage3BallsRef.current.find((b) => b.location === 'ground-wait');
+      if (starterBall) {
+        setXuongPoseOverride(null);
+        setXuongTarget({ zoneX: starterBall.x });
+        setXuongIsWalking(true);
+        if (!(await waitForMs(420, token))) return;
+        setXuongIsWalking(false);
+
+        setXuongPoseOverride('pickup');
+        if (!(await waitForMs(220, token))) return;
+        playSfx('pickup');
+        setStage3Balls((prev) =>
+          prev.map((b) =>
+            b.id === starterBall.id ? { ...b, location: 'in-hand', basketSlot: null } : b,
+          ),
+        );
+        setHeldBallVariant(starterBall.colorVariant);
+        if (!(await waitForMs(220, token))) return;
+
+        setXuongPoseOverride('carry');
+        setXuongTarget('basket');
+        setXuongIsWalking(true);
+        if (!(await waitForMs(460, token))) return;
+        setXuongIsWalking(false);
+
+        setXuongPoseOverride('pickup');
+        if (!(await waitForMs(180, token))) return;
+        setHeldBallVariant(null);
+        playSfx('place');
+        setStage3Balls((prev) => {
+          const slot = findFreeConBasketSlot(prev) ?? 0;
+          return prev.map((b) =>
+            b.id === starterBall.id
+              ? {
+                  ...b,
+                  location: 'basket',
+                  x: 50,
+                  y: 50,
+                  basketSlot: slot,
+                  lockedStarterInBeat2: true,
+                }
+              : b,
+          );
+        });
+        if (!(await waitForMs(220, token))) return;
+      }
+
       setXuongPoseOverride(null);
-      setHeldBallVariant(null);
-      setHeldBallNumber(null);
       setXuongTarget('wait');
       setXuongIsWalking(true);
-      if (!(await waitForMs(440, token))) return;
+      if (!(await waitForMs(340, token))) return;
       setXuongIsWalking(false);
 
-      setStage3Completed(true);
-      completeAreaAndPromptReturn(
-        'tung-con',
-        VOICE_SCRIPTS.STAGE_3_SUCCESS,
-        buildAreaRecapCards('tung-con', { sortBalls, conBalls }),
-      );
+      setIsConInteractionLocked(false);
+      setStage3SubPhase('beat2-prep');
+      runSpeech(VOICE_SCRIPTS.STAGE_3_2_PREP);
     });
   };
 
-  // Bottom-right action button configuration
+  const handleCheckStage3Beat2Prep = () => {
+    if (stage3SubPhase !== 'beat2-prep' || isConInteractionLocked) return;
+    const res = evaluateStage3Beat2Prep(stage3Balls);
+    if (!res.isCorrect) {
+      playSfx('tryagain');
+      runSpeech([{ id: res.feedbackVoiceId, text: res.feedbackText }]);
+      return;
+    }
+
+    playSfx('success');
+    setIsConInteractionLocked(true);
+    setStage3SubPhase('beat2-recap');
+
+    const token = throwTokenRef.current;
+    recordObjectiveAndPlayRecap('tc-2', async () => {
+      if (throwTokenRef.current !== token) return;
+      setStage3SubPhase('beat2-throw');
+
+      const basketBalls = stage3BallsRef.current
+        .filter((b) => b.location === 'basket')
+        .sort((a, b) => (a.basketSlot ?? 0) - (b.basketSlot ?? 0));
+
+      const firstBatch = basketBalls.slice(0, 2).map((b, idx) => {
+        const isFar = idx === 1;
+        const coord = isFar
+          ? STAGE_3_FAR_LANDING_COORDS[2]
+          : STAGE_3_NEAR_LANDING_COORDS[2];
+        return {
+          id: b.id,
+          colorVariant: b.colorVariant,
+          landingTarget: (isFar ? 'far' : 'near') as 'near' | 'far',
+          landingCoord: coord,
+          passThroughHoop: isFar,
+        };
+      });
+
+      const secondBatch = basketBalls.slice(2, 4).map((b, idx) => {
+        const isFar = idx === 1;
+        const coord = isFar
+          ? STAGE_3_FAR_LANDING_COORDS[3]
+          : STAGE_3_NEAR_LANDING_COORDS[3];
+        return {
+          id: b.id,
+          colorVariant: b.colorVariant,
+          landingTarget: (isFar ? 'far' : 'near') as 'near' | 'far',
+          landingCoord: coord,
+          passThroughHoop: isFar,
+        };
+      });
+
+      const handlers = makeThrowStateHandlers();
+      const firstOk = await performConThrows(
+        firstBatch,
+        token,
+        handlers.onPickBall,
+        handlers.onFlyBall,
+        handlers.onLandBall,
+      );
+      if (!firstOk || throwTokenRef.current !== token) return;
+
+      // Clear pause between the first 2 practice throws and the next 2 throws
+      setXuongPoseOverride(null);
+      if (!(await waitForMs(850, token))) return;
+
+      const secondOk = await performConThrows(
+        secondBatch,
+        token,
+        handlers.onPickBall,
+        handlers.onFlyBall,
+        handlers.onLandBall,
+      );
+      if (!secondOk || throwTokenRef.current !== token) return;
+
+      setXuongPoseOverride(null);
+      setHeldBallVariant(null);
+      setXuongTarget('wait');
+      setXuongIsWalking(true);
+      if (!(await waitForMs(400, token))) return;
+      setXuongIsWalking(false);
+
+      setIsConInteractionLocked(false);
+      setStage3SubPhase('collect');
+      runSpeech(VOICE_SCRIPTS.STAGE_3_COLLECT_PROMPT);
+    });
+  };
+
+  const handlePanStage3Camera = (pan: 'play' | 'far') => {
+    if (stage3SubPhase !== 'collect' || isConInteractionLocked) return;
+    setCameraPan(pan);
+    setStage3CameraHint(null);
+  };
+
+  const handleCheckStage3Collect = async () => {
+    if (stage3SubPhase !== 'collect' || isConInteractionLocked) return;
+    const res = evaluateStage3Collect(stage3Balls);
+    if (!res.isCorrect) {
+      playSfx('tryagain');
+      setStage3CameraHint(res.hintSide);
+      runSpeech([{ id: res.feedbackVoiceId, text: res.feedbackText }]);
+      return;
+    }
+
+    playSfx('success');
+    setStage3CameraHint(null);
+    const token = throwTokenRef.current;
+    setIsConInteractionLocked(true);
+    setStage3SubPhase('closing-basket');
+
+    if (cameraPan === 'far') {
+      setCameraPan('play');
+      if (!(await waitForMs(680, token))) return;
+    }
+
+    const closedOk = await animateStage3Lid(false, token);
+    if (!closedOk || throwTokenRef.current !== token) return;
+
+    setStage3SubPhase('completed');
+    runSpeech(VOICE_SCRIPTS.STAGE_3_ENDING, () => {
+      completeAreaAndPromptReturn('tung-con');
+    });
+  };
+
+  // Bottom-right action button
   const getActionButton = () => {
-    if (stage === 'PANORAMA' || recapArea !== null) return undefined;
+    if (activeGoalRecapId !== null) return undefined;
+
+    if (stage === 'PANORAMA') {
+      if (
+        zoomState === null &&
+        (panoramaPhase === 'festival-intro' || panoramaPhase === 'area-tour')
+      ) {
+        return {
+          label: 'Tiếp theo',
+          onClick: handleSkipIntroToChooseArea,
+          icon: 'next' as const,
+        };
+      }
+      return undefined;
+    }
 
     if (readyToReturnArea) {
       const prompt = getAreaReturnPrompt(completedAreas);
@@ -963,6 +1321,13 @@ export default function App() {
     }
 
     if (stage === 'STAGE_1_THO_CAM') {
+      if (stage1Beat === '1_1') {
+        if (stage1PrepLocked) return undefined;
+        return {
+          label: 'Chuẩn bị xong',
+          onClick: handleCheckStage1Prep,
+        };
+      }
       if (stage1Completed) return undefined;
       return {
         label: 'Treo khăn xong',
@@ -970,39 +1335,54 @@ export default function App() {
         disabled: stage1RevealedFrames < 3,
       };
     }
-    if (stage === 'STAGE_2_2_LA_CHUOI') {
-      return {
-        label: 'Bày bánh',
-        onClick: handleCheckStage2Leaves,
-        disabled: isAnimatingCakesToMet,
-      };
-    }
-    if (stage === 'STAGE_2_3_CHIA_BANH') {
-      if (isBoxClosed) return undefined;
-      return {
-        label: 'Bày bánh xong',
-        onClick: handleCheckStage2Distribution,
-      };
-    }
-    if (stage === 'STAGE_3_1_SAP_XEP') {
+    if (stage === 'STAGE_2_2_XEP_GIO') {
+      if (isRowSortLocked) return undefined;
       return {
         label: 'Xếp xong',
-        onClick: handleCheckStage3Sort,
-        disabled: sortSuccess || isConInteractionLocked,
+        onClick: handleCheckStage2RowSort,
       };
     }
-    if (stage === 'STAGE_3_2_TUNG_CON') {
-      if (stage3Completed) return undefined;
+    if (stage === 'STAGE_2_3_GOM_COM') {
+      if (beat23Phase !== 'merge-tubes') return undefined;
       return {
-        label: 'Chơi tiếp',
-        onClick: handleCheckStage3Con,
-        disabled: isConInteractionLocked,
+        label: 'Gom xong',
+        onClick: handleCheckStage2Merge,
       };
+    }
+    if (stage === 'STAGE_2_4_CHIA_COM') {
+      if (beat24Completed || isSplitLocked) return undefined;
+      return {
+        label: 'Chia xong',
+        onClick: handleCheckStage2Split,
+      };
+    }
+    if (stage === 'STAGE_3_1_CHUAN_BI') {
+      if (stage3SubPhase === 'beat1-prep') {
+        return {
+          label: 'Chuẩn bị xong',
+          onClick: handleCheckStage3Beat1Prep,
+          disabled: isConInteractionLocked,
+        };
+      }
+      if (stage3SubPhase === 'beat2-prep') {
+        return {
+          label: 'Chuẩn bị xong',
+          onClick: handleCheckStage3Beat2Prep,
+          disabled: isConInteractionLocked,
+        };
+      }
+      if (stage3SubPhase === 'collect') {
+        return {
+          label: 'Nhặt xong',
+          onClick: handleCheckStage3Collect,
+          disabled: isConInteractionLocked,
+        };
+      }
     }
     return undefined;
   };
 
-  // Highlight state for the unified panorama
+  // Panorama highlight & zoom styles
   const canSelectOnPanorama =
     stage === 'PANORAMA' &&
     zoomState === null &&
@@ -1012,29 +1392,24 @@ export default function App() {
     panoramaPhase === 'area-tour'
       ? {
           'khan-pieu': activeHighlightCue === 'area-khan-pieu',
-          'banh-giay': activeHighlightCue === 'area-banh-giay',
+          'am-thuc': activeHighlightCue === 'area-am-thuc',
           'tung-con': activeHighlightCue === 'area-tung-con',
         }
       : canSelectOnPanorama
         ? {
             'khan-pieu': !completedAreas['khan-pieu'],
-            'banh-giay': !completedAreas['banh-giay'],
+            'am-thuc': !completedAreas['am-thuc'],
             'tung-con': !completedAreas['tung-con'],
           }
         : {
             'khan-pieu': false,
-            'banh-giay': false,
+            'am-thuc': false,
             'tung-con': false,
           };
 
-  // Smooth CSS zoom transform on the Panorama layer without distortion
   const getPanoramaZoomStyle = (): React.CSSProperties => {
     if (!zoomState) {
-      return {
-        transform: 'scale(1)',
-        transformOrigin: '50% 50%',
-        opacity: 1,
-      };
+      return { transform: 'scale(1)', transformOrigin: '50% 50%', opacity: 1 };
     }
     const origin = AREA_ZOOM_ORIGINS[zoomState.area];
     if (zoomState.direction === 'in') {
@@ -1045,7 +1420,6 @@ export default function App() {
         transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease 180ms',
       };
     }
-    // Zoom out from area back to panorama
     return {
       transform: zoomState.active ? 'scale(1)' : 'scale(2.45)',
       transformOrigin: origin,
@@ -1055,119 +1429,126 @@ export default function App() {
   };
 
   const isMouthSpeaking = isAudioPlaying && !isMuted;
-  const effectiveHighlightCue = activeHighlightCue ?? timedHighlightCue;
+  const effectiveHighlightCue = timedHighlightCue ?? activeHighlightCue;
+  const completedObjCount = Object.values(completedObjectives).filter(Boolean).length;
 
   return (
-    <GameShell
-      completedCount={countCompletedAreas(completedAreas)}
-      isSpeaking={isSpeaking}
-      isMuted={isMuted}
-      onReplayVoice={handleReplayVoice}
-      onToggleMute={() => setIsMuted((m) => !m)}
-      onRestart={handleRestart}
-      actionButton={getActionButton()}
+    <div
+      className="w-full h-full"
+      data-objectives-completed={completedObjCount}
+      data-stage1-target={stage1TargetCount}
     >
-      {stage === 'PANORAMA' && (
-        <div className="w-full h-full" style={getPanoramaZoomStyle()}>
-          <IntroStage
-            completedAreas={completedAreas}
-            canSelectAreas={canSelectOnPanorama}
-            highlightHoaBan={panoramaPhase === 'festival-intro' && effectiveHighlightCue === 'hoa-ban'}
-            highlightedAreas={panoramaHighlightedAreas}
-            isEnding={panoramaPhase === 'ending'}
-            isSpeaking={isMouthSpeaking}
-            onSelectArea={handleSelectArea}
-            onReplayVoice={handleReplayVoice}
-          />
-        </div>
-      )}
+      <GameShell
+        completedCount={countCompletedAreas(completedAreas)}
+        isSpeaking={isSpeaking}
+        isMuted={isMuted}
+        onReplayVoice={handleReplayVoice}
+        onToggleMute={() => setIsMuted((m) => !m)}
+        onRestart={handleRestart}
+        actionButton={getActionButton()}
+      >
+        {stage === 'PANORAMA' && (
+          <div className="w-full h-full" style={getPanoramaZoomStyle()}>
+            <IntroStage
+              completedAreas={completedAreas}
+              canSelectAreas={canSelectOnPanorama}
+              highlightHoaBan={panoramaPhase === 'festival-intro' && effectiveHighlightCue === 'hoa-ban'}
+              highlightedAreas={panoramaHighlightedAreas}
+              isEnding={panoramaPhase === 'ending'}
+              isSpeaking={isMouthSpeaking}
+              onSelectArea={handleSelectArea}
+              onReplayVoice={handleReplayVoice}
+            />
+          </div>
+        )}
 
-      {stage === 'STAGE_1_THO_CAM' && (
-        <div className="w-full h-full animate-gentle-pop">
-          <ThoCamStage
-            selectedRackId={selectedRackId}
-            scarves={scarves}
-            revealedFrameCount={stage1RevealedFrames}
-            highlightSlots={effectiveHighlightCue === 'slots'}
-            isCompleted={stage1Completed}
-            isSpeaking={isMouthSpeaking}
-            onSelectRack={handleSelectRack}
-            onHangScarf={handleHangScarf}
-            onReturnScarf={handleReturnScarf}
-            onReplayVoice={handleReplayVoice}
-          />
-        </div>
-      )}
+        {stage === 'STAGE_1_THO_CAM' && (
+          <div className="w-full h-full animate-gentle-pop">
+            <ThoCamStage
+              beat={stage1Beat}
+              rackConfigs={stage1RackConfigs}
+              selectedRackId={selectedRackId}
+              scarves={scarves}
+              isPrepLocked={stage1PrepLocked}
+              revealedFrameCount={stage1RevealedFrames}
+              highlightSlots={effectiveHighlightCue === 'slots'}
+              highlightBasket={effectiveHighlightCue === 'scarf-basket'}
+              isCompleted={stage1Completed}
+              isSpeaking={isMouthSpeaking}
+              onMoveScarfToPrep={handleMoveScarfToPrep}
+              onReturnScarfToPool={handleReturnScarfToPool}
+              onSelectRack={handleSelectRack}
+              onHangScarf={handleHangScarf}
+              onReturnScarf={handleReturnScarf}
+              onReplayVoice={handleReplayVoice}
+            />
+          </div>
+        )}
 
-      {(stage === 'STAGE_2_1_MET_TRONG' ||
-        stage === 'STAGE_2_2_LA_CHUOI' ||
-        stage === 'STAGE_2_3_CHIA_BANH') && (
-        <div className="w-full h-full animate-gentle-pop">
-          <BanhGiayStage
-            beat={
-              stage === 'STAGE_2_1_MET_TRONG'
-                ? '2_1'
-                : stage === 'STAGE_2_2_LA_CHUOI'
-                  ? '2_2'
-                  : '2_3'
-            }
-            trays={trays}
-            trayFoundSuccess={trayFoundSuccess}
-            leaves={leaves}
-            plateCakes={plateCakes}
-            isAnimatingCakesToMet={isAnimatingCakesToMet}
-            animatedCakeIds={animatedCakeIds}
-            distributionCakes={distributionCakes}
-            isBoxClosed={isBoxClosed}
-            highlightMet={effectiveHighlightCue === 'met'}
-            highlightPlate={highlightPlate}
-            isSpeaking={isMouthSpeaking}
-            onSelectTray={handleSelectTray}
-            onMoveLeaf={handleMoveLeaf}
-            onMoveCake={handleMoveCake}
-            onReplayVoice={handleReplayVoice}
-          />
-        </div>
-      )}
+        {(stage === 'STAGE_2_1_CHON_GIO' ||
+          stage === 'STAGE_2_2_XEP_GIO' ||
+          stage === 'STAGE_2_3_GOM_COM' ||
+          stage === 'STAGE_2_4_CHIA_COM') && (
+          <div className="w-full h-full animate-gentle-pop">
+            <AmThucStage
+              beat={
+                stage === 'STAGE_2_1_CHON_GIO'
+                  ? '2_1'
+                  : stage === 'STAGE_2_2_XEP_GIO'
+                    ? '2_2'
+                    : stage === 'STAGE_2_3_GOM_COM'
+                      ? '2_3'
+                      : '2_4'
+              }
+              baskets={comLamBaskets}
+              tubes={comLamTubes}
+              revealedWrongBasketId={revealedWrongBasketId}
+              isBeat1Locked={isBeat1Locked}
+              basketZeroSuccess={basketZeroSuccess}
+              isRowSortLocked={isRowSortLocked}
+              beat23Phase={beat23Phase}
+              sumChoices={sumChoices}
+              isSumLocked={isSumLocked}
+              isSplitLocked={isSplitLocked}
+              isBagClosed={isBagClosed}
+              beat24Completed={beat24Completed}
+              highlightSourceBaskets={effectiveHighlightCue === 'source-baskets'}
+              isSpeaking={isMouthSpeaking}
+              onSelectBasketZero={handleSelectBasketZero}
+              onSwapRowBasket={handleSwapRowBasket}
+              onSelectSumChoice={handleSelectSumChoice}
+              onMoveTubeInMerge={handleMoveTubeInMerge}
+              onMoveTubeInSplit={handleMoveTubeInSplit}
+              onReplayVoice={handleReplayVoice}
+            />
+          </div>
+        )}
 
-      {(stage === 'STAGE_3_1_SAP_XEP' || stage === 'STAGE_3_2_TUNG_CON') && (
-        <div className="w-full h-full animate-gentle-pop">
-          <TungConStage
-            beat={stage === 'STAGE_3_1_SAP_XEP' ? '3_1' : '3_2'}
-            isCompleted={stage3Completed}
-            sortBalls={sortBalls}
-            isSortSuccess={sortSuccess}
-            balls={conBalls}
-            flyingBall={flyingBall}
-            xuongTarget={xuongTarget}
-            xuongPoseOverride={xuongPoseOverride}
-            xuongIsWalking={xuongIsWalking}
-            heldBallVariant={heldBallVariant}
-            heldBallNumber={heldBallNumber}
-            isInteractionLocked={isConInteractionLocked}
-            highlightRing={effectiveHighlightCue === 'ring'}
-            highlightConZone={effectiveHighlightCue === 'con-zone'}
-            isSpeaking={isMouthSpeaking}
-            onPlaceSortBall={handlePlaceSortBall}
-            onMoveConBall={handleMoveConBall}
-            onReplayVoice={handleReplayVoice}
-          />
-        </div>
-      )}
-
-      {recapArea !== null && recapCards.length > 0 && (
-        <KnowledgeRecapBoard
-          cards={recapCards}
-          revealedCount={recapRevealedCount}
-          activeCardIndex={recapActiveCardIndex}
-          isVoiceDone={recapVoiceDone}
-          isSpeaking={isSpeaking}
-          continueLabel={getAreaReturnPrompt(completedAreas).buttonLabel}
-          isFinalArea={getAreaReturnPrompt(completedAreas).isFinal}
-          onReplay={handleReplayRecap}
-          onContinue={handleReturnToPanorama}
-        />
-      )}
-    </GameShell>
+        {stage === 'STAGE_3_1_CHUAN_BI' && (
+          <div className="w-full h-full animate-gentle-pop">
+            <TungConStage
+              subPhase={stage3SubPhase}
+              cameraPan={cameraPan}
+              balls={stage3Balls}
+              basketOpen={basketOpen}
+              lidProgress={lidProgress}
+              flyingBall={flyingBall}
+              xuongTarget={xuongTarget}
+              xuongPoseOverride={xuongPoseOverride}
+              xuongIsWalking={xuongIsWalking}
+              heldBallVariant={heldBallVariant}
+              isInteractionLocked={isConInteractionLocked}
+              highlightRing={effectiveHighlightCue === 'ring'}
+              highlightBasket={effectiveHighlightCue === 'con-basket'}
+              highlightCameraTarget={stage3CameraHint}
+              isSpeaking={isMouthSpeaking}
+              onMoveBall={handleMoveStage3Ball}
+              onPanCamera={handlePanStage3Camera}
+              onReplayVoice={handleReplayVoice}
+            />
+          </div>
+        )}
+      </GameShell>
+    </div>
   );
 }

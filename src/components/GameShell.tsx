@@ -106,7 +106,7 @@ export const GameShell: React.FC<GameShellProps> = ({
         </header>
 
         {/* Main 16:9 Stage Canvas (Layered Background -> Interactive Objects -> Character -> Effects/HUD) */}
-        <main className="relative flex-1 w-full overflow-hidden">
+        <main className="relative flex-1 w-full overflow-clip">
           {children}
 
           {/* Primary Action Button in Bottom Right matching reference frame */}

@@ -374,7 +374,8 @@ function DistantFestivalGuest({
 }
 
 /** Shared Sky, Crisp Ocean-Math Clouds, Misty Layered Mountains & Smooth Valley Treeline */
-function FestivalSkyAndMountains() {
+function FestivalSkyAndMountains({ width = 1280 }: { width?: number }) {
+  const isWide = width > 1280;
   return (
     <>
       <defs>
@@ -401,27 +402,42 @@ function FestivalSkyAndMountains() {
         </linearGradient>
       </defs>
 
-      <rect width="1280" height="720" fill="url(#skyGrad)" />
+      <rect width={width} height="720" fill="url(#skyGrad)" />
 
       {/* Crisp flat-vector clouds matching Ocean Math reference */}
       <g fill="#FFFFFF" opacity="0.92">
         <path d="M122 102 Q122 82 146 82 Q156 64 184 66 Q208 66 218 82 Q242 82 242 102 Z" />
         <path d="M510 74 Q510 60 528 60 Q536 48 556 50 Q574 50 582 62 Q598 62 598 74 Z" opacity="0.72" />
         <path d="M902 88 Q902 68 928 68 Q940 48 972 50 Q1000 50 1012 68 Q1038 68 1038 88 Z" />
+        {isWide && (
+          <path d="M1420 96 Q1420 76 1446 76 Q1458 56 1490 58 Q1518 58 1530 76 Q1556 76 1556 96 Z" />
+        )}
       </g>
 
       {/* Atmospheric mountain silhouettes (smooth layered depth, zero harsh outlines) */}
       <path
-        d="M0 310 Q155 182 340 255 Q525 145 735 235 Q965 138 1280 245 L1280 420 L0 420 Z"
+        d={
+          isWide
+            ? 'M0 310 Q180 180 390 255 Q620 145 880 235 Q1180 138 1480 245 Q1670 175 1840 235 L1840 420 L0 420 Z'
+            : 'M0 310 Q155 182 340 255 Q525 145 735 235 Q965 138 1280 245 L1280 420 L0 420 Z'
+        }
         fill="#BEE0E3"
       />
       <path
-        d="M0 328 Q220 220 455 292 Q695 202 935 282 Q1125 220 1280 278 L1280 440 L0 440 Z"
+        d={
+          isWide
+            ? 'M0 328 Q260 220 540 292 Q820 202 1120 282 Q1440 212 1840 278 L1840 440 L0 440 Z'
+            : 'M0 328 Q220 220 455 292 Q695 202 935 282 Q1125 220 1280 278 L1280 440 L0 440 Z'
+        }
         fill="#9AD3AE"
       />
-      {/* Rounded lush treeline horizon (inspired by backgroundxe.svg & backgroundchim.svg) */}
+      {/* Rounded lush treeline horizon */}
       <path
-        d="M0 336 Q45 314 95 330 Q145 312 195 328 Q255 306 320 325 Q390 304 455 324 Q525 302 595 320 Q665 300 735 320 Q805 304 875 322 Q945 298 1015 318 Q1085 296 1160 316 Q1220 298 1280 315 L1280 440 L0 440 Z"
+        d={
+          isWide
+            ? 'M0 336 Q55 312 115 330 Q175 310 240 328 Q315 304 395 324 Q475 302 555 322 Q645 300 735 320 Q825 302 915 322 Q1005 298 1095 318 Q1195 296 1295 316 Q1395 298 1495 316 Q1595 296 1695 315 Q1770 302 1840 316 L1840 440 L0 440 Z'
+            : 'M0 336 Q45 314 95 330 Q145 312 195 328 Q255 306 320 325 Q390 304 455 324 Q525 302 595 320 Q665 300 735 320 Q805 304 875 322 Q945 298 1015 318 Q1085 296 1160 316 Q1220 298 1280 315 L1280 440 L0 440 Z'
+        }
         fill="#5EB161"
       />
     </>
@@ -433,7 +449,7 @@ export interface IntroPanoramaBgProps {
   highlightHoaBan?: boolean;
   highlightedAreas?: {
     'khan-pieu'?: boolean;
-    'banh-giay'?: boolean;
+    'am-thuc'?: boolean;
     'tung-con'?: boolean;
   };
   completedAreas?: CompletedAreas;
@@ -613,9 +629,9 @@ export const IntroPanoramaBg: React.FC<IntroPanoramaBgProps> = ({
         ))}
     </g>
 
-    {/* Area 2 (Center): Gian hàng bánh giầy — aligned with hit-zone left-[29.8%] top-[40%] w-[24%] h-[31%] */}
+    {/* Area 2 (Center): Gian hàng ẩm thực dân tộc Thái — aligned with hit-zone left-[29.8%] top-[40%] w-[24%] h-[31%] */}
     <g transform="translate(392, 295)">
-      {highlightedAreas['banh-giay'] && (
+      {highlightedAreas['am-thuc'] && (
         <ellipse
           cx="145"
           cy="110"
@@ -647,21 +663,41 @@ export const IntroPanoramaBg: React.FC<IntroPanoramaBgProps> = ({
       <ellipse cx="282" cy="186" rx="8" ry="3.5" fill="#9CA3AF" />
       <rect x="277" y="40" width="10" height="146" rx="2.5" fill="#633A1E" />
 
-      {/* 3/4 green palm-thatch roof */}
+      {/* 3/4 Green palm-thatch roof + warm Thai cuisine sign beam */}
       <polygon points="-4,50 137,2 276,50" fill="#16803C" />
       <polygon points="137,2 276,50 298,42 164,-2" fill="#116430" />
-      <rect x="18" y="48" width="254" height="10" rx="3" fill="#7C4A28" />
+      <rect x="18" y="46" width="254" height="18" rx="4" fill="#7C4A28" />
+      <rect x="74" y="47.5" width="142" height="15" rx="3.5" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.4" />
+      <text
+        x="145"
+        y="55.5"
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize="10.5"
+        fontWeight="900"
+        fill="#78350F"
+        letterSpacing="0.6"
+      >
+        ẨM THỰC THÁI
+      </text>
 
-      {/* Mini grounded bench holding wooden mortar/pestle AND orange chõ xôi steamer matching BanhGiayStallBg */}
-      <rect x="38" y="132" width="76" height="18" rx="2" fill="#B77E4F" />
-      <path d="M48 112 L68 112 L65 132 L51 132 Z" fill="#8B5A36" />
-      <ellipse cx="58" cy="112" rx="10" ry="3" fill="#BA8256" />
-      <ellipse cx="58" cy="112" rx="6" ry="1.8" fill="#FEF3C7" />
-      <rect x="64" y="92" width="4.5" height="34" rx="2" transform="rotate(14 66 109)" fill="#A16B43" />
-      <path d="M84 116 L104 116 L101 132 L87 132 Z" fill="#D97706" />
-      <ellipse cx="94" cy="116" rx="10" ry="2.8" fill="#F59E0B" />
-      <ellipse cx="94" cy="115" rx="7" ry="1.8" fill="#FFFBEB" />
-      <path d="M91 110 Q89 105 92 101 M96 109 Q98 104 95 100" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" fill="none" opacity="0.75" />
+      {/* Static decorative background platter hints (xôi ngũ sắc & cá nướng) on back shelf */}
+      <rect x="44" y="124" width="202" height="18" rx="2" fill="#B77E4F" />
+      {/* Mini cá nướng on leaf */}
+      <ellipse cx="88" cy="121" rx="22" ry="6" fill="#22A84A" />
+      <ellipse cx="88" cy="120" rx="15" ry="4.5" fill="#C97326" />
+      {/* Mini xôi ngũ sắc */}
+      <ellipse cx="148" cy="121" rx="18" ry="6.5" fill="#D58235" />
+      <circle cx="141" cy="119" r="4" fill="#A855F7" />
+      <circle cx="148" cy="118" r="4" fill="#FACC15" />
+      <circle cx="155" cy="119" r="4" fill="#EF4444" />
+      <circle cx="145" cy="122" r="3.8" fill="#22C55E" />
+      <circle cx="152" cy="122" r="3.8" fill="#FFFDF5" />
+      {/* Mini nộm hoa ban bowl */}
+      <path d="M192 117 L218 117 L214 125 L196 125 Z" fill="#9BC3E6" />
+      <circle cx="201" cy="115" r="3.2" fill="#FFFFFF" />
+      <circle cx="209" cy="115" r="3.2" fill="#FCE7F3" />
+      <circle cx="205" cy="114" r="2.2" fill="#EC4899" />
 
       {/* Grounded foreground wooden counter table */}
       <rect x="12" y="180" width="10" height="19" rx="2" fill="#633A1E" />
@@ -669,31 +705,45 @@ export const IntroPanoramaBg: React.FC<IntroPanoramaBgProps> = ({
       <polygon points="14,148 276,148 286,184 4,184" fill="#9A613A" />
       <polygon points="4,184 286,184 286,192 4,192" fill="#6E3F20" />
 
-      {completedAreas?.['banh-giay'] ? (
+      {completedAreas?.['am-thuc'] ? (
         <g>
-          {/* Completed state: white ceramic plate with cakes, empty woven mẹt, closed storage box */}
-          <ellipse cx="64" cy="166" rx="26" ry="10" fill="#CBD5E1" />
-          <ellipse cx="64" cy="164" rx="26" ry="9.5" fill="#FFFFFF" />
-          <ellipse cx="56" cy="163" rx="6" ry="3.2" fill="#F1F5F9" />
-          <ellipse cx="71" cy="164" rx="6" ry="3.2" fill="#F1F5F9" />
-          <ellipse cx="64" cy="167" rx="6" ry="3.2" fill="#FFFFFF" />
+          {/* Completed state: 1 Cơm Lam tube on serving plate + closed food bag + empty preparation basket */}
+          <ellipse cx="64" cy="166" rx="25" ry="9" fill="#5B89B4" />
+          <ellipse cx="64" cy="164" rx="25" ry="8.5" fill="#9BC3E6" />
+          <rect x="47" y="160" width="31" height="6.8" rx="3.2" transform="rotate(-8 62 163)" fill="#8D9E52" stroke="#424C1D" strokeWidth="1" />
+          <circle cx="77" cy="162" r="3" fill="#FFFDF5" />
 
-          <ellipse cx="145" cy="166" rx="34" ry="12" fill="#BA6522" />
-          <ellipse cx="145" cy="165" rx="28" ry="9" fill="#F4D382" />
+          {/* Empty open basket in center */}
+          <g transform="translate(142, 165)">
+            <ellipse cx="0" cy="8" rx="21" ry="5.5" fill="#451A03" opacity="0.2" />
+            <ellipse cx="0" cy="-4" rx="18" ry="5" fill="#4A240B" />
+            <path d="M-19 -4 C-19 7,-13 13,-7 13 L7 13 C13 13,19 7,19 -4 A19 5.5 0 0 1 -19 -4 Z" fill="#CC8D34" stroke="#6B340E" strokeWidth="1.2" />
+          </g>
 
-          <polygon points="196,154 252,154 249,176 199,176" fill="#B45309" />
-          <polygon points="194,148 254,148 252,163 196,163" fill="#F59E0B" />
+          {/* Closed food carrying bag on right */}
+          <g transform="translate(216, 160)">
+            <ellipse cx="0" cy="14" rx="21" ry="5.5" fill="#451A03" opacity="0.2" />
+            <path d="M-16 -12 C-18 4,-16 14,-8 14 L8 14 C16 14,18 4,16 -12 Z" fill="#E8CE9E" stroke="#8C5932" strokeWidth="1.2" />
+            <path d="M-11 -22 L11 -22 L15 -12 L-15 -12 Z" fill="#F2DEC0" stroke="#8C5932" strokeWidth="1.2" />
+            <rect x="-15.5" y="-14" width="31" height="4" rx="2" fill="#B91C1C" />
+            <rect x="-16" y="4" width="32" height="4" fill="#B91C1C" opacity="0.82" />
+          </g>
         </g>
       ) : (
         <g>
-          {/* Beat 2_1 entry state: 3 covered bamboo mẹt (lồng bàn tre dome lids) */}
-          {[64, 145, 226].map((mx) => (
-            <g key={mx} transform={`translate(${mx}, 167)`}>
-              <ellipse cx="0" cy="4" rx="28" ry="10" fill="#451A03" opacity="0.2" />
-              <ellipse cx="0" cy="1.5" rx="27" ry="9.5" fill="#8C4414" />
-              <ellipse cx="0" cy="0" rx="27" ry="9" fill="#D58235" />
-              <path d="M-24 0 C-24 -15, -13 -19, 0 -19 C13 -19, 24 -15, 24 0 A24 7 0 0 1 -24 0 Z" fill="#E2A03D" />
-              <path d="M-4 -19 C-4 -23, 4 -23, 4 -19" fill="none" stroke="#8C4414" strokeWidth="2.5" strokeLinecap="round" />
+          {/* Initial state: Open bamboo baskets displaying upright Cơm Lam tubes so area is unmistakable */}
+          {[56, 114, 174, 232].map((bx, idx) => (
+            <g key={bx} transform={`translate(${bx}, 164)`}>
+              <ellipse cx="0" cy="8" rx="20" ry="5.5" fill="#451A03" opacity="0.22" />
+              <ellipse cx="0" cy="-4" rx="17" ry="5" fill="#4A240B" />
+              {idx !== 1 &&
+                [-8, -2, 4, 10].slice(0, idx === 0 ? 3 : idx === 2 ? 4 : 2).map((tx, tIdx) => (
+                  <g key={tIdx} transform={`translate(${tx - 1}, -9) rotate(${(tIdx - 1) * 10})`}>
+                    <rect x="-3" y="-14" width="6" height="20" rx="2" fill="#8D9E52" stroke="#424C1D" strokeWidth="1" />
+                    <ellipse cx="0" cy="-14" rx="2.8" ry="1.5" fill="#FFFDF5" />
+                  </g>
+                ))}
+              <path d="M-18 -4 C-18 7,-13 12,-7 12 L7 12 C13 12,18 7,18 -4 A18 5.5 0 0 1 -18 -4 Z" fill="#CC8D34" stroke="#6B340E" strokeWidth="1.2" />
             </g>
           ))}
         </g>
@@ -855,31 +905,29 @@ export const ThoCamStallBg: React.FC = () => (
   </svg>
 );
 
-/** 2. Gian hàng bánh giầy static background with grounded preparation bench, mortar/steamer & large 3/4 wooden table */
-export const BanhGiayStallBg: React.FC = () => (
+/** 2. Gian hàng ẩm thực dân tộc Thái static background: clean minimalist booth (frame, sign, wooden table) */
+export const AmThucStallBg: React.FC = () => (
   <svg viewBox="0 0 1280 720" className="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <FestivalSkyAndMountains />
 
     <path d="M0 365 Q640 338 1280 365 L1280 720 L0 720 Z" fill="url(#meadowMainGrad)" />
     <path d="M0 515 Q640 485 1280 515 L1280 720 L0 720 Z" fill="url(#meadowForeGrad)" />
 
-    {/* Grounded stilt house, Hoa Ban tree & visitor on right hillside (unclipped) */}
-    <ThaiStiltHouse x={1058} y={356} scale={0.82} terraceColor="#6AB45C" terraceHighlight="#86CE6E" />
-    <GroundedHoaBanTree x={1210} y={352} scale={0.72} />
-    <DistantFestivalGuest x={1004} y={450} scale={0.96} variant="female-white" />
+    {/* Quiet distant hillside stilt house & Hoa Ban tree */}
+    <ThaiStiltHouse x={1088} y={358} scale={0.78} terraceColor="#6AB45C" terraceHighlight="#86CE6E" />
+    <GroundedHoaBanTree x={1224} y={356} scale={0.68} />
 
     {/* Stall shadow on meadow */}
-    <ellipse cx="486" cy="510" rx="460" ry="26" fill="#529447" opacity="0.38" />
+    <ellipse cx="486" cy="510" rx="460" ry="26" fill="#529447" opacity="0.35" />
 
-    {/* 3/4 Stall inner & side wall */}
+    {/* 3/4 Stall inner & side wall — clean minimal woven bamboo backdrop */}
     <polygon points="924,104 956,92 956,472 924,492" fill="#E3C796" />
     <rect x="44" y="104" width="880" height="388" rx="6" fill="#FBF0D6" />
-    {/* Subtle woven bamboo slat lines */}
-    <g stroke="#EAD1A6" strokeWidth="2" opacity="0.6">
-      <line x1="60" y1="158" x2="908" y2="158" />
-      <line x1="60" y1="215" x2="908" y2="215" />
-      <line x1="60" y1="272" x2="908" y2="272" />
-      <line x1="60" y1="329" x2="908" y2="329" />
+    <g stroke="#EAD1A6" strokeWidth="2" opacity="0.55">
+      <line x1="60" y1="168" x2="908" y2="168" />
+      <line x1="60" y1="234" x2="908" y2="234" />
+      <line x1="60" y1="300" x2="908" y2="300" />
+      <line x1="60" y1="366" x2="908" y2="366" />
     </g>
 
     {/* Grounded wooden posts with stone footings */}
@@ -892,109 +940,100 @@ export const BanhGiayStallBg: React.FC = () => (
     <ellipse cx="956" cy="476" rx="13" ry="4.5" fill="#9CA3AF" />
     <rect x="948" y="88" width="15" height="388" rx="3" fill="#633A1E" />
 
-    {/* 3/4 Green thatched roof + wooden header beam */}
+    {/* 3/4 Green thatched roof + wooden header beam & booth sign */}
     <polygon points="20,104 474,34 934,104" fill="#16803C" />
     <polygon points="474,34 934,104 966,92 518,28" fill="#116430" />
-    <rect x="34" y="102" width="898" height="16" rx="3" fill="#7C4A28" />
+    <rect x="34" y="102" width="898" height="22" rx="3" fill="#7C4A28" />
+    <rect x="314" y="104" width="320" height="26" rx="6" fill="#FFFBEB" stroke="#B45309" strokeWidth="2.5" />
+    <text
+      x="474"
+      y="117.5"
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize="16"
+      fontWeight="900"
+      fill="#78350F"
+      letterSpacing="0.8"
+    >
+      ẨM THỰC DÂN TỘC THÁI
+    </text>
 
-    {/* Grounded wooden preparation bench inside stall holding mortar, pestle & steamer (NO floating props!) */}
-    <g>
-      {/* Bench legs resting squarely inside stall floor behind foreground counter */}
-      <rect x="118" y="348" width="14" height="62" rx="2" fill="#6E4124" />
-      <rect x="366" y="348" width="14" height="62" rx="2" fill="#6E4124" />
-      {/* Bench top surface in 3/4 view */}
-      <polygon points="104,328 386,328 398,350 96,350" fill="#B77E4F" />
-      <rect x="96" y="350" width="302" height="10" rx="2" fill="#8C5932" />
-
-      {/* Wooden mortar (cối giã bánh) seated squarely on bench with contact shadow */}
-      <ellipse cx="164" cy="340" rx="28" ry="6" fill="#7A4C2A" opacity="0.45" />
-      <path d="M136 286 L192 286 L182 340 L146 340 Z" fill="#8B5A36" />
-      <ellipse cx="164" cy="286" rx="28" ry="9" fill="#BA8256" />
-      <ellipse cx="164" cy="286" rx="18" ry="5" fill="#FEF3C7" />
-      {/* Wooden pestle (chày) resting inside mortar */}
-      <rect x="180" y="236" width="11" height="92" rx="5" transform="rotate(14 185 282)" fill="#A16B43" />
-
-      {/* Bamboo steamer (chõ xôi) seated squarely on bench */}
-      <ellipse cx="294" cy="340" rx="28" ry="6" fill="#7A4C2A" opacity="0.45" />
-      <path d="M266 296 L322 296 L314 340 L274 340 Z" fill="#D97706" />
-      <ellipse cx="294" cy="296" rx="28" ry="8" fill="#F59E0B" />
-      <ellipse cx="294" cy="294" rx="20" ry="5" fill="#FFFBEB" />
-      {/* Gentle steam wisps rising from chõ xôi */}
-      <path d="M284 282 Q278 270 286 258 M298 280 Q304 268 296 254" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.72" />
-    </g>
-
-    {/* Large 3/4 tilted wooden foreground counter table (aligned with BanhGiayStage Beat 1/2/3 zones) */}
-    <polygon points="80,395 925,395 985,720 20,720" fill="url(#tableWoodGrad)" />
-    <polygon points="80,395 925,395 928,408 77,408" fill="#B5784A" />
-    <path d="M160 492 Q460 468 820 498" stroke="#683B1D" strokeWidth="3.5" opacity="0.32" fill="none" />
-    <path d="M120 608 Q510 584 885 614" stroke="#683B1D" strokeWidth="3.5" opacity="0.32" fill="none" />
+    {/* Wide 3/4 tilted wooden foreground counter table (y=396..720) */}
+    <polygon points="56,396 938,396 994,720 14,720" fill="url(#tableWoodGrad)" />
+    <polygon points="56,396 938,396 941,410 53,410" fill="#B5784A" />
+    <path d="M135 496 Q460 470 845 502" stroke="#683B1D" strokeWidth="3.5" opacity="0.3" fill="none" />
+    <path d="M98 624 Q510 596 905 628" stroke="#683B1D" strokeWidth="3.5" opacity="0.3" fill="none" />
 
     <HoaBanBranch x={1278} y={42} scale={1.1} flip />
   </svg>
 );
 
-/** 3. Sân tung còn static background: grounded bamboo pole with hoop & 1 fixed standing throwing line */
+/** 3. Sân tung còn camera-pannable background (1840x720 world: far meadow x=0..680, bamboo pole x=725, courtyard & line x=730..1840) */
 export const TungConYardBg: React.FC<{
   showThrowingLine?: boolean;
   highlightRing?: boolean;
 }> = ({ showThrowingLine = true, highlightRing = false }) => (
-  <svg viewBox="0 0 1280 720" className="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <FestivalSkyAndMountains />
+  <svg viewBox="0 0 1840 720" className="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <FestivalSkyAndMountains width={1840} />
 
-    {/* Contoured festival valley & courtyard */}
-    <path d="M0 368 Q360 342 740 362 Q1030 318 1280 356 L1280 720 L0 720 Z" fill="url(#meadowMainGrad)" />
-    <path d="M0 445 Q640 415 1280 445 L1280 720 L0 720 Z" fill="url(#meadowForeGrad)" />
+    {/* Contoured festival valley & wide courtyard */}
+    <path d="M0 368 Q460 342 920 362 Q1380 318 1840 356 L1840 720 L0 720 Z" fill="url(#meadowMainGrad)" />
+    <path d="M0 445 Q920 415 1840 445 L1840 720 L0 720 Z" fill="url(#meadowForeGrad)" />
 
-    {/* Grounded sandy dirt throwing courtyard */}
-    <ellipse cx="620" cy="560" rx="548" ry="158" fill="#E6D09B" />
-    <ellipse cx="620" cy="560" rx="518" ry="142" fill="#EFE0B7" />
+    {/* Far-side grassy clearing & sandy ground patch on the LEFT of the pole (x=100..660) */}
+    <ellipse cx="370" cy="555" rx="280" ry="132" fill="#90D468" opacity="0.65" />
+    <ellipse cx="385" cy="560" rx="215" ry="102" fill="#DCE4A6" opacity="0.72" />
 
-    {/* Grounded Stilt House & Blooming Hoa Ban tree on right hillside terrace */}
-    <ThaiStiltHouse x={868} y={352} scale={0.82} terraceColor="#6AB45C" terraceHighlight="#86CE6E" />
-    <GroundedHoaBanTree x={1062} y={365} scale={0.82} />
+    {/* Main sandy dirt throwing courtyard spanning pole (x=725) through throwing zone (x=1030..1680) */}
+    <ellipse cx="1185" cy="560" rx="560" ry="158" fill="#E6D09B" />
+    <ellipse cx="1185" cy="560" rx="528" ry="142" fill="#EFE0B7" />
+
+    {/* Far-side festival props & hillside stilt house on left */}
+    <ThaiStiltHouse x={340} y={346} scale={0.76} terraceColor="#6AB45C" terraceHighlight="#86CE6E" />
+    <GroundedHoaBanTree x={135} y={356} scale={0.82} />
+    <DistantFestivalGuest x={495} y={396} scale={0.86} variant="female-pink" />
+
+    {/* Near-side grounded Stilt House & Blooming Hoa Ban tree on right hillside */}
+    <ThaiStiltHouse x={1428} y={352} scale={0.82} terraceColor="#6AB45C" terraceHighlight="#86CE6E" />
+    <GroundedHoaBanTree x={1622} y={365} scale={0.82} />
 
     {/* Distant back-facing Thai-attired spectators standing cleanly on meadow edge */}
-    <DistantFestivalGuest x={456} y={396} scale={0.88} variant="female-pink" />
-    <DistantFestivalGuest x={494} y={400} scale={0.86} variant="male-indigo" />
-    <DistantFestivalGuest x={668} y={396} scale={0.87} variant="female-white" />
+    <DistantFestivalGuest x={1016} y={396} scale={0.88} variant="female-pink" />
+    <DistantFestivalGuest x={1054} y={400} scale={0.86} variant="male-indigo" />
+    <DistantFestivalGuest x={1228} y={396} scale={0.87} variant="female-white" />
 
-    {/* Tall bamboo pole (Cây nêu) on the left — rooted firmly into a contoured earthen mound */}
-    <g transform="translate(145, 92)">
-      {/* Ground shadow + earthen planting mound */}
+    {/* Tall bamboo pole (Cây nêu) at x=725 — rooted firmly into a contoured earthen mound */}
+    <g transform="translate(703, 92)">
       <ellipse cx="22" cy="438" rx="40" ry="12" fill="#C4AA70" opacity="0.62" />
       <path d="M-4 436 Q22 418 48 436 Z" fill="#8C683E" />
 
-      {/* Segmented green bamboo pole */}
       <rect x="14" y="54" width="16" height="380" rx="4" fill="#65A30D" />
       <rect x="17" y="54" width="4.5" height="380" fill="#84CC16" opacity="0.55" />
       {[115, 185, 255, 325, 395].map((segY) => (
         <line key={segY} x1="13" y1={segY} x2="31" y2={segY} stroke="#3F6212" strokeWidth="2.8" />
       ))}
 
-      {/* Festive red cloth ribbons wrapped around pole */}
       <path d="M14 140 L30 160 M14 225 L30 245 M14 310 L30 330" stroke="#EF4444" strokeWidth="6" />
 
-      {/* Highlight halo when Xương mentions chiếc vòng trên cao */}
       {highlightRing && (
         <circle cx="22" cy="36" r="41" fill="#FEF08A" fillOpacity="0.32" stroke="#38BDF8" strokeWidth="4" />
       )}
 
-      {/* Bamboo hoop (Vòng còn) at top wrapped in red/gold */}
       <circle cx="22" cy="36" r="34" fill="#FEF9C3" fillOpacity="0.28" stroke="#DC2626" strokeWidth="9" />
       <circle cx="22" cy="36" r="27" fill="none" stroke="#FACC15" strokeWidth="4" />
       <path d="M4 62 Q-6 94 2 122" stroke="#EF4444" strokeWidth="4" fill="none" strokeLinecap="round" />
       <path d="M40 62 Q52 94 44 122" stroke="#F59E0B" strokeWidth="4" fill="none" strokeLinecap="round" />
     </g>
 
-    {/* Single fixed throwing line grounded on the sandy courtyard */}
+    {/* Single fixed throwing line grounded on the sandy courtyard at x=1016 */}
     {showThrowingLine && (
       <g>
-        <line x1="397" y1="452" x2="381" y2="516" stroke="#B59B62" strokeWidth="8" strokeLinecap="round" opacity="0.55" />
-        <line x1="395" y1="450" x2="379" y2="514" stroke="#B45309" strokeWidth="6" strokeLinecap="round" />
+        <line x1="1024" y1="452" x2="1008" y2="516" stroke="#B59B62" strokeWidth="8" strokeLinecap="round" opacity="0.55" />
+        <line x1="1022" y1="450" x2="1006" y2="514" stroke="#B45309" strokeWidth="6" strokeLinecap="round" />
       </g>
     )}
 
     <HoaBanBranch x={0} y={104} scale={1.08} />
-    <HoaBanBranch x={1278} y={42} scale={1.1} flip />
+    <HoaBanBranch x={1838} y={42} scale={1.1} flip />
   </svg>
 );

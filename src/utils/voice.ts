@@ -289,34 +289,59 @@ export function speakClips(
 ): SpeakSequenceHandle {
   let cancelled = false;
   let fallbackTimer: number | null = null;
-  let timedCueStartTimer: number | null = null;
-  let timedCueEndTimer: number | null = null;
+  let timedCueTimers: number[] = [];
   let localAudio: HTMLAudioElement | null = null;
 
   const clearTimedCueTimers = () => {
-    if (timedCueStartTimer !== null) {
-      window.clearTimeout(timedCueStartTimer);
-      timedCueStartTimer = null;
-    }
-    if (timedCueEndTimer !== null) {
-      window.clearTimeout(timedCueEndTimer);
-      timedCueEndTimer = null;
-    }
+    timedCueTimers.forEach((id) => window.clearTimeout(id));
+    timedCueTimers = [];
     options.onTimedCueChange?.(null);
   };
 
   const scheduleTimedCue = (clip: VoiceClip, durationMs: number) => {
-    clearTimedCueTimers();
-    if (!clip.timedCue || cancelled) return;
-    const { cue, startRatio, endRatio } = clip.timedCue;
-    const startMs = Math.max(80, Math.round(durationMs * startRatio));
-    const endMs = Math.max(startMs + 300, Math.round(durationMs * endRatio));
-    timedCueStartTimer = window.setTimeout(() => {
-      if (!cancelled) options.onTimedCueChange?.(cue);
-    }, startMs);
-    timedCueEndTimer = window.setTimeout(() => {
-      if (!cancelled) options.onTimedCueChange?.(null);
-    }, endMs);
+    timedCueTimers.forEach((id) => window.clearTimeout(id));
+    timedCueTimers = [];
+    if (cancelled) return;
+
+    const segments = clip.timedCues?.length
+      ? clip.timedCues
+      : clip.timedCue
+        ? [clip.timedCue]
+        : [];
+
+    if (segments.length === 0) {
+      options.onTimedCueChange?.(null);
+      return;
+    }
+
+    if (segments[0].startRatio > 0) {
+      options.onTimedCueChange?.(null);
+    }
+
+    segments.forEach((seg, idx) => {
+      const startMs =
+        seg.startRatio <= 0 ? 0 : Math.max(40, Math.round(durationMs * seg.startRatio));
+      const nextSeg = segments[idx + 1];
+      const hasAdjacentNext =
+        nextSeg !== undefined && Math.abs(nextSeg.startRatio - seg.endRatio) < 0.005;
+
+      if (startMs === 0) {
+        options.onTimedCueChange?.(seg.cue);
+      } else {
+        const startId = window.setTimeout(() => {
+          if (!cancelled) options.onTimedCueChange?.(seg.cue);
+        }, startMs);
+        timedCueTimers.push(startId);
+      }
+
+      if (!hasAdjacentNext) {
+        const endMs = Math.max(startMs + 180, Math.round(durationMs * seg.endRatio));
+        const endId = window.setTimeout(() => {
+          if (!cancelled) options.onTimedCueChange?.(null);
+        }, endMs);
+        timedCueTimers.push(endId);
+      }
+    });
   };
 
   const setPlaying = (playing: boolean) => {

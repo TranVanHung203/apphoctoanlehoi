@@ -30,9 +30,9 @@ const AREA_HIT_ZONES: Array<{
     badgeClass: 'top-1 right-2',
   },
   {
-    id: 'banh-giay',
-    label: 'Gian hàng bánh giầy',
-    doneLabel: 'Gian hàng bánh giầy đã hoàn thành',
+    id: 'am-thuc',
+    label: 'Ẩm thực Thái',
+    doneLabel: 'Ẩm thực Thái đã hoàn thành',
     className: 'left-[29.8%] top-[40%] w-[24%] h-[31%]',
     badgeClass: 'top-1 right-2',
   },
@@ -102,8 +102,8 @@ export const IntroStage: React.FC<IntroStageProps> = ({
         })}
       </div>
 
-      {/* Layer 3: Xương in foreground right, clear of all 3 interactive areas */}
-      <div className="absolute bottom-[2%] right-[2.5%] w-[17%] max-w-[195px] h-[46%] z-20">
+      {/* Layer 3: Xương in foreground right, clear of all 3 interactive areas and bottom-right action button */}
+      <div className="absolute bottom-[10.5%] right-[2.5%] w-[16.5%] max-w-[190px] h-[44%] z-20">
         <XuongCharacter
           className="w-full h-full"
           pose={isEnding ? 'celebrate' : !canSelectAreas || isSpeaking ? 'welcome' : 'idle'}

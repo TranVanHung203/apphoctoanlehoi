@@ -588,6 +588,10 @@ const SCARF_ACCENTS = [
   { main: '#1E1B4B', fold: '#312E81', border1: '#F59E0B', border2: '#EC4899', border3: '#38BDF8', motif: 'diamond' as const },
   { main: '#14241C', fold: '#1F3A2C', border1: '#DC2626', border2: '#FACC15', border3: '#10B981', motif: 'wave' as const },
   { main: '#2B192E', fold: '#432548', border1: '#EC4899', border2: '#22C55E', border3: '#F97316', motif: 'cross' as const },
+  { main: '#2A1810', fold: '#442619', border1: '#0EA5E9', border2: '#FACC15', border3: '#EF4444', motif: 'dots' as const },
+  { main: '#162033', fold: '#253654', border1: '#10B981', border2: '#F43F5E', border3: '#FDE047', motif: 'chevron' as const },
+  { main: '#3B1622', fold: '#572133', border1: '#F97316', border2: '#FEF08A', border3: '#14B8A6', motif: 'lattice' as const },
+  { main: '#1F2937', fold: '#334155', border1: '#A855F7', border2: '#38BDF8', border3: '#FB7185', motif: 'star' as const },
 ];
 
 function renderScarfMotif(motif: (typeof SCARF_ACCENTS)[number]['motif'], yCenter: number) {
@@ -621,6 +625,48 @@ function renderScarfMotif(motif: (typeof SCARF_ACCENTS)[number]['motif'], yCente
         strokeLinecap="round"
         fill="none"
       />
+    );
+  }
+  if (motif === 'dots') {
+    return (
+      <g fill="#FFFFFF">
+        {[21, 31, 40, 49, 59].map((cx) => (
+          <circle key={cx} cx={cx} cy={yCenter} r="2.6" />
+        ))}
+      </g>
+    );
+  }
+  if (motif === 'chevron') {
+    return (
+      <g stroke="#FFFBEB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none">
+        {[23, 40, 57].map((cx) => (
+          <path key={cx} d={`M${cx - 5} ${yCenter + 2} L${cx} ${yCenter - 4} L${cx + 5} ${yCenter + 2}`} />
+        ))}
+      </g>
+    );
+  }
+  if (motif === 'lattice') {
+    return (
+      <g stroke="#FFFBEB" strokeWidth="1.7" fill="none">
+        <line x1="18" y1={yCenter - 3} x2="62" y2={yCenter - 3} />
+        <line x1="18" y1={yCenter + 3} x2="62" y2={yCenter + 3} />
+        {[24, 34, 44, 54].map((cx) => (
+          <line key={cx} x1={cx} y1={yCenter - 5} x2={cx} y2={yCenter + 5} />
+        ))}
+      </g>
+    );
+  }
+  if (motif === 'star') {
+    return (
+      <g stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round">
+        {[24, 40, 56].map((cx) => (
+          <g key={cx}>
+            <line x1={cx} y1={yCenter - 5} x2={cx} y2={yCenter + 5} />
+            <line x1={cx - 5} y1={yCenter} x2={cx + 5} y2={yCenter} />
+            <circle cx={cx} cy={yCenter} r="1.6" fill="#FDE047" stroke="none" />
+          </g>
+        ))}
+      </g>
     );
   }
   return (
@@ -878,11 +924,11 @@ export const KhanPieuSvg: React.FC<{
     );
   }
 
-  // Folded / laid out in 3/4 perspective on table
+  // Folded / laid out in 3/4 perspective on table (tight viewBox so scarf fills the frame boldly)
   return (
-    <svg viewBox="0 0 120 72" className={className} aria-hidden="true">
+    <svg viewBox="4 12 112 52" className={className} aria-hidden="true">
       {/* Soft drop shadow */}
-      <ellipse cx="60" cy="60" rx="48" ry="8" fill="rgba(0,0,0,0.18)" />
+      <ellipse cx="60" cy="58" rx="48" ry="6" fill="rgba(0,0,0,0.2)" />
       {/* Folded scarf trapezoid (3/4 tilt) */}
       <polygon points="22,18 98,18 110,54 10,54" fill={palette.main} stroke="#0F172A" strokeWidth="2" />
       {/* Left embroidered band */}
@@ -916,6 +962,34 @@ export const KhanPieuSvg: React.FC<{
           <path d="M93 30 L103 42 M101 30 L93 42" stroke="#FFF" strokeWidth="2" strokeLinecap="round" />
         </>
       )}
+      {palette.motif === 'dots' && (
+        <>
+          <circle cx="21" cy="30" r="2.2" fill="#FFF" />
+          <circle cx="19" cy="40" r="2.2" fill="#FFF" />
+          <circle cx="99" cy="30" r="2.2" fill="#FFF" />
+          <circle cx="101" cy="40" r="2.2" fill="#FFF" />
+        </>
+      )}
+      {palette.motif === 'chevron' && (
+        <>
+          <path d="M16 39 L23 31 L27 39" stroke="#FFFBEB" strokeWidth="2" fill="none" />
+          <path d="M93 39 L97 31 L104 39" stroke="#FFFBEB" strokeWidth="2" fill="none" />
+        </>
+      )}
+      {palette.motif === 'lattice' && (
+        <>
+          <path d="M17 31 H29 M15 41 H27 M22 25 L19 47" stroke="#FFFBEB" strokeWidth="1.8" fill="none" />
+          <path d="M91 31 H103 M93 41 H105 M98 25 L101 47" stroke="#FFFBEB" strokeWidth="1.8" fill="none" />
+        </>
+      )}
+      {palette.motif === 'star' && (
+        <>
+          <path d="M22 29 V41 M16 35 H28" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="22" cy="35" r="2.1" fill="#FDE047" />
+          <path d="M98 29 V41 M92 35 H104" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="98" cy="35" r="2.1" fill="#FDE047" />
+        </>
+      )}
       {/* Center folded stripe accent */}
       <line x1="48" y1="22" x2="72" y2="22" stroke={palette.border2} strokeWidth="2.5" opacity="0.85" />
       {/* Tassels */}
@@ -927,529 +1001,760 @@ export const KhanPieuSvg: React.FC<{
   );
 };
 
-/** Woven bamboo Mẹt Tre & Lồng Bàn Tre in clean 2D flat-vector 3/4 perspective */
-const MET_RIM_TIE_ANGLES = [22, 65, 115, 158, 202, 245, 295, 338];
-const MET_LID_PATH =
-  'M 22 73 C 22 29, 56 14, 100 14 C 144 14, 178 29, 178 73 A 78 24 0 0 1 22 73 Z';
+export const COM_LAM_SLOT_LAYOUTS: Record<
+  number,
+  Array<{ xPct: number; yPct: number; rot: number }>
+> = {
+  1: [{ xPct: 50, yPct: 38, rot: -4 }],
+  2: [
+    { xPct: 41, yPct: 38, rot: -10 },
+    { xPct: 59, yPct: 38, rot: 10 },
+  ],
+  3: [
+    { xPct: 36, yPct: 40, rot: -13 },
+    { xPct: 50, yPct: 36, rot: -1 },
+    { xPct: 64, yPct: 40, rot: 13 },
+  ],
+  4: [
+    { xPct: 34, yPct: 41, rot: -15 },
+    { xPct: 45, yPct: 37, rot: -5 },
+    { xPct: 56, yPct: 37, rot: 5 },
+    { xPct: 67, yPct: 41, rot: 15 },
+  ],
+  5: [
+    { xPct: 32, yPct: 42, rot: -16 },
+    { xPct: 41, yPct: 37, rot: -7 },
+    { xPct: 50, yPct: 35, rot: 0 },
+    { xPct: 59, yPct: 37, rot: 7 },
+    { xPct: 68, yPct: 42, rot: 16 },
+  ],
+  6: [
+    { xPct: 31, yPct: 42, rot: -17 },
+    { xPct: 39, yPct: 38, rot: -9 },
+    { xPct: 47, yPct: 35, rot: -2 },
+    { xPct: 55, yPct: 36, rot: 4 },
+    { xPct: 63, yPct: 38, rot: 11 },
+    { xPct: 70, yPct: 42, rot: 17 },
+  ],
+  8: [
+    { xPct: 29, yPct: 43, rot: -19 },
+    { xPct: 35, yPct: 39, rot: -13 },
+    { xPct: 42, yPct: 36, rot: -7 },
+    { xPct: 48, yPct: 34, rot: -2 },
+    { xPct: 54, yPct: 34, rot: 3 },
+    { xPct: 60, yPct: 36, rot: 8 },
+    { xPct: 66, yPct: 39, rot: 14 },
+    { xPct: 72, yPct: 43, rot: 19 },
+  ],
+};
 
-export const BambooMetSvg: React.FC<{
-  showLid?: boolean;
-  cakeCount?: number;
-  highlight?: 'amber' | 'sky' | null;
+export function getComLamSlotLayout(
+  count: number,
+): Array<{ xPct: number; yPct: number; rot: number }> {
+  if (count <= 0) return [];
+  if (COM_LAM_SLOT_LAYOUTS[count]) return COM_LAM_SLOT_LAYOUTS[count];
+  return Array.from({ length: count }, (_, idx) => {
+    const t = count === 1 ? 0.5 : idx / (count - 1);
+    return {
+      xPct: 25 + t * 50,
+      yPct: 36 - Math.sin(t * Math.PI) * 9,
+      rot: (t - 0.5) * 44,
+    };
+  });
+}
+
+const BAMBOO_TUBE_PALETTES = [
+  { body: '#8D9E52', mid: '#A4B465', dark: '#5E6E30', char: '#6E4726', rim: '#C7B87A' },
+  { body: '#9BA658', mid: '#B0BA6D', dark: '#677434', char: '#784D28', rim: '#D1C082' },
+  { body: '#85964C', mid: '#9BAE60', dark: '#58672B', char: '#653F20', rim: '#BFA96D' },
+];
+
+/** Cooked & cooled Thai Cơm Lam bamboo sticky-rice tube in clean 2D flat vector */
+export const ComLamTubeSvg: React.FC<{
+  variant?: number;
+  orientation?: 'upright' | 'lying';
   className?: string;
-}> = ({ showLid = false, cakeCount = 0, highlight = null, className = 'w-48 h-32' }) => {
-  const uid = useId().replace(/:/g, '');
-  const trayClipId = `metTrayClip-${uid}`;
-  const lidClipId = `metLidClip-${uid}`;
-  const lidGradId = `metLidGrad-${uid}`;
+}> = ({ variant = 0, orientation = 'upright', className = 'w-10 h-20' }) => {
+  const p = BAMBOO_TUBE_PALETTES[variant % BAMBOO_TUBE_PALETTES.length];
 
-  const cakePositions =
-    cakeCount <= 2
-      ? [
-          { cx: 76, cy: 73 },
-          { cx: 124, cy: 75 },
-        ]
-      : [
-          { cx: 74, cy: 66 },
-          { cx: 120, cy: 65 },
-          { cx: 84, cy: 82 },
-          { cx: 128, cy: 81 },
-        ];
+  if (orientation === 'lying') {
+    return (
+      <svg viewBox="0 0 116 54" className={className} aria-hidden="true">
+        {/* Grounded plate contact shadow */}
+        <ellipse cx="58" cy="39" rx="46" ry="9" fill="#3B1A06" opacity="0.24" />
+        {/* Cylindrical roasted bamboo shell */}
+        <path
+          d="M 16 20 L 92 14 C 98 14, 102 20, 102 27 C 102 34, 98 39, 92 39 L 16 36 C 11 36, 9 32, 9 28 C 9 24, 11 20, 16 20 Z"
+          fill={p.body}
+          stroke="#424C1D"
+          strokeWidth="1.6"
+        />
+        {/* Sunlit upper cylindrical sheen */}
+        <path d="M 18 22 L 90 16.5 L 90 23 L 18 26.5 Z" fill={p.mid} opacity="0.72" />
+        {/* Subtle roasted fire-char marks */}
+        <path d="M 38 30 Q 48 34 62 32" stroke={p.char} strokeWidth="3.2" strokeLinecap="round" opacity="0.48" fill="none" />
+        <path d="M 66 22 Q 74 20 82 23" stroke={p.char} strokeWidth="2.2" strokeLinecap="round" opacity="0.38" fill="none" />
+        {/* Bamboo node ring (đốt tre) */}
+        <path d="M 52 17 Q 55 27 52 38" stroke={p.dark} strokeWidth="2.8" fill="none" strokeLinecap="round" />
+        <path d="M 54 17 Q 57 27 54 38" stroke="#DCE2B8" strokeWidth="1.1" opacity="0.5" fill="none" strokeLinecap="round" />
+        {/* Sealed natural bamboo node bottom cap (left end) */}
+        <ellipse cx="14" cy="28" rx="5.5" ry="8.5" fill={p.dark} stroke="#424C1D" strokeWidth="1.4" />
+        {/* Diagonal cut top mouth revealing packed sticky rice */}
+        <ellipse cx="94" cy="26.5" rx="9" ry="12.5" fill={p.rim} stroke="#424C1D" strokeWidth="1.6" />
+        <ellipse cx="94.5" cy="26.5" rx="6.4" ry="9.8" fill="#FFFDF5" />
+        <circle cx="93" cy="23.5" r="1.3" fill="#EFE6CC" />
+        <circle cx="96" cy="27.5" r="1.4" fill="#EFE6CC" />
+        <circle cx="93" cy="30.5" r="1.1" fill="#EFE6CC" />
+      </svg>
+    );
+  }
 
   return (
-    <svg viewBox="0 0 200 130" className={className} aria-hidden="true">
+    <svg viewBox="0 0 46 108" className={className} aria-hidden="true">
+      {/* Subtle cylindrical shadow */}
+      <ellipse cx="23" cy="99" rx="13" ry="4.5" fill="#2A1204" opacity="0.24" />
+      {/* Upright cooked bamboo tube body */}
+      <path
+        d="M 11 19 C 11 14, 35 14, 35 19 L 36 93 C 36 99, 10 99, 10 93 Z"
+        fill={p.body}
+        stroke="#424C1D"
+        strokeWidth="1.7"
+      />
+      {/* Left highlight strip */}
+      <path d="M 13.5 22 L 19.5 22 L 19 92 L 13 92 Z" fill={p.mid} opacity="0.72" />
+      {/* Roasted toasted patina marks */}
+      <path d="M 24 38 Q 29 48 25 58" stroke={p.char} strokeWidth="2.8" strokeLinecap="round" opacity="0.45" fill="none" />
+      <path d="M 16 68 Q 22 76 18 85" stroke={p.char} strokeWidth="2.4" strokeLinecap="round" opacity="0.38" fill="none" />
+      {/* Bamboo node joint (đốt tre) */}
+      <path d="M 10 56 Q 23 60 36 56" stroke={p.dark} strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M 10 58.5 Q 23 62.5 36 58.5" stroke="#DCE2B8" strokeWidth="1.2" opacity="0.5" fill="none" strokeLinecap="round" />
+      {/* Diagonal peeled opening showing glutinous sticky rice inside */}
+      <ellipse cx="23" cy="18" rx="12" ry="7.2" fill={p.rim} stroke="#424C1D" strokeWidth="1.6" />
+      <ellipse cx="23" cy="17.8" rx="9" ry="5.1" fill="#FFFDF5" />
+      <circle cx="19.5" cy="17" r="1.2" fill="#E8DEC2" />
+      <circle cx="24" cy="18.8" r="1.3" fill="#E8DEC2" />
+      <circle cx="26.5" cy="16.5" r="1.1" fill="#E8DEC2" />
+    </svg>
+  );
+};
+
+/** Same-size woven Thai bamboo basket with closed/grounded-open/lidless modes and optional front number tag */
+export const ComLamBasketSvg: React.FC<{
+  tubes?: Array<{ id: string; variant: number }>;
+  numberTag?: number | null;
+  highlight?: 'amber' | 'sky' | null;
+  showInternalTubes?: boolean;
+  isOpen?: boolean;
+  hideLid?: boolean;
+  lidProgress?: number;
+  draggedTubeId?: string | null;
+  selectedTubeId?: string | null;
+  className?: string;
+}> = ({
+  tubes = [],
+  numberTag = null,
+  highlight = null,
+  showInternalTubes = true,
+  isOpen = true,
+  hideLid = false,
+  lidProgress,
+  draggedTubeId = null,
+  selectedTubeId = null,
+  className = 'w-full h-full',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const bodyGradId = `clBasketBody-${uid}`;
+  const lidGradId = `clBasketLid-${uid}`;
+  const cavityClipId = `clBasketCavity-${uid}`;
+  const slotLayout = getComLamSlotLayout(tubes.length);
+
+  const effectiveLidT = lidProgress !== undefined ? Math.max(0, Math.min(1, lidProgress)) : isOpen ? 1 : 0;
+  const showOpenSeatedTubes = isOpen || effectiveLidT > 0.15;
+  const easeT = effectiveLidT * effectiveLidT * (3 - 2 * effectiveLidT);
+  const lidX = 105 + (178 - 105) * easeT;
+  const lidY = 80 + (146 - 80) * easeT - 64 * Math.sin(Math.PI * effectiveLidT);
+  const lidScale = 1 - 0.24 * easeT;
+  const lidRot = 8 * Math.sin(Math.PI * effectiveLidT);
+  const lidShadowOpacity = Math.max(0, (effectiveLidT - 0.7) / 0.3) * 0.24;
+
+  return (
+    <svg viewBox="0 0 210 182" className={`overflow-visible ${className}`} aria-hidden="true">
       <defs>
-        <clipPath id={trayClipId}>
-          <ellipse cx="100" cy="75.5" rx="74" ry="24.5" />
-        </clipPath>
-        <clipPath id={lidClipId}>
-          <path d={MET_LID_PATH} />
-        </clipPath>
-        <linearGradient id={lidGradId} x1="20%" y1="10%" x2="85%" y2="95%">
-          <stop offset="0%" stopColor="#F7D378" />
-          <stop offset="55%" stopColor="#E2A03D" />
-          <stop offset="100%" stopColor="#BE6E1D" />
+        <linearGradient id={bodyGradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#EAC16A" />
+          <stop offset="55%" stopColor="#CC8D34" />
+          <stop offset="100%" stopColor="#9C5D1B" />
         </linearGradient>
+        <linearGradient id={lidGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F5D37E" />
+          <stop offset="65%" stopColor="#D69436" />
+          <stop offset="100%" stopColor="#A9641B" />
+        </linearGradient>
+        {/* Clips tubes strictly inside the open mouth & inner bowl so they never poke outside basket walls */}
+        <clipPath id={cavityClipId}>
+          <path d="M 43 -12 L 167 -12 L 167 85 C 167 128, 150 146, 105 146 C 60 146, 43 128, 43 85 Z" />
+        </clipPath>
       </defs>
 
-      {/* Soft grounded contact shadow on wooden table */}
-      <ellipse cx="100" cy="88" rx="88" ry="30" fill="#451A03" opacity="0.22" />
+      {/* Soft grounded shadow on wooden table */}
+      <ellipse cx="105" cy="156" rx="76" ry="15" fill="#451A03" opacity="0.26" />
 
-      {/* Tight elliptical focus rim hugging only the mẹt itself */}
+      {/* Highlight ring hugging the basket */}
       {highlight && (
         <ellipse
-          cx="100"
-          cy="77"
-          rx="91"
-          ry="34"
+          cx="105"
+          cy="112"
+          rx="84"
+          ry="58"
           fill={highlight === 'amber' ? '#FBBF24' : '#38BDF8'}
-          fillOpacity="0.14"
+          fillOpacity="0.16"
           stroke={highlight === 'amber' ? '#F59E0B' : '#0EA5E9'}
-          strokeWidth="3.8"
+          strokeWidth="4.2"
         />
       )}
 
-      {/* Outer woven bamboo rim (cạp mẹt) with 3/4 side depth */}
-      <ellipse cx="100" cy="80" rx="87" ry="31" fill="#8C4414" />
-      <ellipse cx="100" cy="75" rx="87" ry="30" fill="#BA6522" />
-      <ellipse cx="100" cy="74.5" rx="83.5" ry="28.5" fill="#D58235" />
+      {/* Back woven rim & dark interior cavity */}
+      <ellipse cx="105" cy="84" rx="66" ry="22" fill="#8C4814" stroke="#5E2D0A" strokeWidth="2" />
+      <ellipse cx="105" cy="85" rx="60" ry="18.5" fill="#4A240B" />
 
-      {/* Rattan lashing ties evenly binding the bamboo rim */}
-      {MET_RIM_TIE_ANGLES.map((deg) => {
-        const rad = (deg * Math.PI) / 180;
-        const x1 = 100 + 75.5 * Math.cos(rad);
-        const y1 = 75 + 25.5 * Math.sin(rad);
-        const x2 = 100 + 86.5 * Math.cos(rad);
-        const y2 = 75 + 30.2 * Math.sin(rad);
-        return (
-          <g key={deg}>
-            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#6F340E" strokeWidth="4.2" strokeLinecap="round" />
-            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#E9AC63" strokeWidth="1.4" strokeLinecap="round" />
-          </g>
-        );
-      })}
-
-      {/* Inner recessed bamboo bed */}
-      <ellipse cx="100" cy="74.5" rx="76" ry="25.5" fill="#9E5218" />
-
-      {!showLid && (
-        <g>
-          <g clipPath={`url(#${trayClipId})`}>
-            {/* Top inner wall shadow + warm sunlit woven bed */}
-            <ellipse cx="100" cy="75.5" rx="74" ry="24.5" fill="#DCA748" />
-            <ellipse cx="100" cy="78" rx="73" ry="24" fill="#F4D382" />
-            <ellipse cx="96" cy="78" rx="50" ry="15" fill="#FAE6A7" opacity="0.55" />
-
-            {/* Clean criss-cross bamboo weave strips (nan tre) */}
-            <g stroke="#C98B2B" strokeWidth="1.5" opacity="0.34" fill="none">
-              {[58, 66, 74, 82, 90].map((y) => (
-                <path key={`h-${y}`} d={`M24 ${y} Q100 ${y + 3} 176 ${y}`} />
-              ))}
-              {[-60, -35, -10, 15, 40, 65, 90, 115, 140, 165].map((x) => (
-                <line key={`d1-${x}`} x1={x} y1="48" x2={x + 48} y2="104" />
-              ))}
-              {[-10, 15, 40, 65, 90, 115, 140, 165, 190, 215].map((x) => (
-                <line key={`d2-${x}`} x1={x} y1="48" x2={x - 48} y2="104" />
-              ))}
-            </g>
-            <g stroke="#FDF2C6" strokeWidth="1.1" opacity="0.38" fill="none">
-              {[60, 68, 76, 84, 92].map((y) => (
-                <path key={`hl-${y}`} d={`M24 ${y} Q100 ${y + 3} 176 ${y}`} />
-              ))}
-            </g>
-          </g>
-
-          {/* Bánh giầy resting on cut banana leaves inside when open */}
-          {Array.from({ length: cakeCount }).map((_, idx) => {
-            const p = cakePositions[idx % cakePositions.length];
+      {/* Cơm Lam tubes nestled inside the basket bowl (occluded cleanly by front woven belly & rim) */}
+      {showOpenSeatedTubes && showInternalTubes && (
+        <g clipPath={`url(#${cavityClipId})`}>
+          {tubes.map((tube, idx) => {
+            const slot = slotLayout[idx % slotLayout.length];
+            const cx = (slot.xPct / 100) * 210;
+            const cy = (slot.yPct / 100) * 182;
+            const p = BAMBOO_TUBE_PALETTES[tube.variant % BAMBOO_TUBE_PALETTES.length];
+            const isDragged = draggedTubeId === tube.id;
+            const isSelected = selectedTubeId === tube.id;
             return (
-              <g key={idx} transform={`translate(${p.cx}, ${p.cy})`}>
-                <ellipse cx="0" cy="6" rx="17" ry="8" fill="#9A5B1A" opacity="0.26" />
+              <g
+                key={tube.id}
+                transform={`translate(${cx}, ${cy}) rotate(${slot.rot})`}
+                opacity={isDragged ? 0.22 : 1}
+              >
+                {isSelected && (
+                  <rect
+                    x="-13"
+                    y="-42"
+                    width="26"
+                    height="78"
+                    rx="9"
+                    fill="#38BDF8"
+                    fillOpacity="0.28"
+                    stroke="#0EA5E9"
+                    strokeWidth="2.8"
+                  />
+                )}
                 <path
-                  d="M-16 2 Q-15 -6 -9 -6.5 L10 -6.5 Q16 -5 16 2 L14 4 L16 6 Q14 11 8 11 L-10 11 Q-16 9 -16 2 Z"
-                  fill="#22A84A"
+                  d="M -10 -34 C -10 -38, 10 -38, 10 -34 L 11 32 C 11 37, -11 37, -11 32 Z"
+                  fill={p.body}
+                  stroke="#424C1D"
+                  strokeWidth="1.5"
                 />
-                <path d="M-14 2.5 Q0 1 14 2.5" stroke="#BBF7D0" strokeWidth="1.2" fill="none" />
-                <ellipse cx="0" cy="2.2" rx="11.5" ry="6.4" fill="#DCE5EE" />
-                <ellipse cx="0" cy="0" rx="11" ry="5.8" fill="#FFFFFF" />
-                <ellipse cx="-3.5" cy="-1.5" rx="4.2" ry="1.7" fill="#F8FAFC" opacity="0.9" />
+                <path d="M -8 -31 L -3 -31 L -3.5 31 L -8.5 31 Z" fill={p.mid} opacity="0.72" />
+                <path d="M 2 -14 Q 6 -4 3 6" stroke={p.char} strokeWidth="2.3" strokeLinecap="round" opacity="0.42" fill="none" />
+                <path d="M -10.5 -2 Q 0 1.5 10.5 -2" stroke={p.dark} strokeWidth="2.5" fill="none" strokeLinecap="round" />
+                <ellipse cx="0" cy="-34.5" rx="10" ry="5.6" fill={p.rim} stroke="#424C1D" strokeWidth="1.4" />
+                <ellipse cx="0" cy="-34.7" rx="7.2" ry="3.8" fill="#FFFDF5" />
               </g>
             );
           })}
         </g>
       )}
 
-      {/* Domed woven bamboo lid (Lồng bàn tre) seated cleanly inside the mẹt rim */}
-      {showLid && (
+      {/* Woven front belly body of basket (masks lower bases of upright tubes cleanly) */}
+      <path
+        d="M 39 84 C 36 122, 50 153, 68 156 L 142 156 C 160 153, 174 122, 171 84 A 66 21 0 0 1 39 84 Z"
+        fill={`url(#${bodyGradId})`}
+        stroke="#6B340E"
+        strokeWidth="2.4"
+      />
+      {/* Clean bamboo cross-weave lines */}
+      <g stroke="#7A3B12" strokeWidth="1.5" opacity="0.35" fill="none">
+        <path d="M 43 103 Q 105 117 167 103" />
+        <path d="M 48 121 Q 105 134 162 121" />
+        <path d="M 56 139 Q 105 149 154 139" />
+        <path d="M 74 91 Q 71 124 78 155" />
+        <path d="M 105 95 L 105 156" />
+        <path d="M 136 91 Q 139 124 132 155" />
+      </g>
+
+      {/* Thick braided front basket lip */}
+      <path
+        d="M 36 84 A 69 22 0 0 0 174 84"
+        fill="none"
+        stroke="#8C4814"
+        strokeWidth="8.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 37 82.5 A 68 21.5 0 0 0 173 82.5"
+        fill="none"
+        stroke="#E9B25A"
+        strokeWidth="3.4"
+        strokeLinecap="round"
+      />
+
+      {/* Woven lid: seated tightly on rim when closed (t=0) or resting flat on table beside basket (t=1) */}
+      {!hideLid && (
         <g>
-          <ellipse cx="100" cy="76" rx="78" ry="24.5" fill="#7C3A10" opacity="0.35" />
-
-          <g clipPath={`url(#${lidClipId})`}>
-            <path d={MET_LID_PATH} fill={`url(#${lidGradId})`} />
-
-            {/* Soft sunlit upper-left dome highlight */}
+          {lidShadowOpacity > 0.01 && (
             <ellipse
-              cx="72"
-              cy="36"
-              rx="34"
-              ry="16"
-              transform="rotate(-18 72 36)"
-              fill="#FDEAA8"
-              opacity="0.48"
+              cx={lidX}
+              cy={lidY + 5}
+              rx={70 * lidScale}
+              ry={18 * lidScale}
+              fill="#451A03"
+              opacity={lidShadowOpacity}
             />
-
-            {/* Radial meridian bamboo ribs */}
-            <g stroke="#B96A1D" strokeWidth="1.6" opacity="0.34" fill="none">
-              <path d="M100 14 L100 97" />
-              <path d="M94 14.5 Q72 44 68 96" />
-              <path d="M106 14.5 Q128 44 132 96" />
-              <path d="M87 16 Q48 43 41 90" />
-              <path d="M113 16 Q152 43 159 90" />
-              <path d="M80 18 Q33 39 25 79" />
-              <path d="M120 18 Q167 39 175 79" />
-            </g>
-
-            {/* Latitudinal 3/4 woven bamboo bands curving parallel to the front rim */}
-            <g fill="none">
-              <path d="M56 26 A 44 11 0 0 0 144 26" stroke="#BA6B1D" strokeWidth="2" opacity="0.36" />
-              <path d="M56 28 A 44 11 0 0 0 144 28" stroke="#FCE9AE" strokeWidth="1.2" opacity="0.4" />
-              <path d="M38 40 A 62 17 0 0 0 162 40" stroke="#BA6B1D" strokeWidth="2.2" opacity="0.36" />
-              <path d="M38 42 A 62 17 0 0 0 162 42" stroke="#FCE9AE" strokeWidth="1.3" opacity="0.4" />
-              <path d="M26 55 A 74 21 0 0 0 174 55" stroke="#BA6B1D" strokeWidth="2.4" opacity="0.36" />
-              <path d="M26 57 A 74 21 0 0 0 174 57" stroke="#FCE9AE" strokeWidth="1.3" opacity="0.4" />
-            </g>
-
-            {/* Bound bamboo lower rim of the lồng bàn resting flush inside the mẹt */}
-            <path d="M 21 71 A 79 24 0 0 0 179 71" fill="none" stroke="#9B4D16" strokeWidth="7" strokeLinecap="round" />
-            <path d="M 22 69.5 A 78 23.5 0 0 0 178 69.5" fill="none" stroke="#C97326" strokeWidth="2.2" strokeLinecap="round" />
-
-            {/* Rattan lashing ties on the lồng bàn lower edge */}
-            {[
-              { x: 48, y1: 86, y2: 91 },
-              { x: 74, y1: 92, y2: 97 },
-              { x: 100, y1: 94, y2: 99 },
-              { x: 126, y1: 92, y2: 97 },
-              { x: 152, y1: 86, y2: 91 },
-            ].map((t, i) => (
-              <line
-                key={i}
-                x1={t.x}
-                y1={t.y1}
-                x2={t.x}
-                y2={t.y2}
-                stroke="#6F340E"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            ))}
+          )}
+          <g transform={`translate(${lidX}, ${lidY}) rotate(${lidRot}) scale(${lidScale})`}>
+            <ellipse cx="0" cy="3" rx="68" ry="21" fill="#8C4814" />
+            <path
+              d="M -66 0 C -62 -32, -35 -42, 0 -42 C 35 -42, 62 -32, 66 0 A 66 20 0 0 1 -66 0 Z"
+              fill={`url(#${lidGradId})`}
+              stroke="#6B340E"
+              strokeWidth="2.4"
+            />
+            <path d="M -51 -12 Q 0 -1 51 -12" stroke="#8C4814" strokeWidth="2.1" opacity="0.38" fill="none" />
+            <path d="M -38 -26 Q 0 -17 38 -26" stroke="#8C4814" strokeWidth="1.9" opacity="0.38" fill="none" />
+            <path d="M -14 -41 C -14 -54, 14 -54, 14 -41" fill="none" stroke="#6B340E" strokeWidth="5.8" strokeLinecap="round" />
+            <path d="M -14 -41.5 C -14 -54, 14 -54, 14 -41.5" fill="none" stroke="#E9B25A" strokeWidth="2.6" strokeLinecap="round" />
           </g>
+        </g>
+      )}
 
-          {/* Top woven bamboo collar & arched loop handle (quai cầm lồng bàn) */}
-          <ellipse cx="100" cy="15.5" rx="18" ry="5.8" fill="#9E4F16" />
-          <ellipse cx="100" cy="14.5" rx="15" ry="4.4" fill="#CE792B" />
-          <path d="M90 14 C90 3.5, 110 3.5, 110 14" fill="none" stroke="#7A380F" strokeWidth="5.2" strokeLinecap="round" />
-          <path d="M90 13.5 C90 3.5, 110 3.5, 110 13.5" fill="none" stroke="#BA6722" strokeWidth="2.6" strokeLinecap="round" />
+      {/* Front number card attached directly to the front rim */}
+      {numberTag !== null && numberTag !== undefined && (
+        <g transform="translate(105, 134)">
+          <rect
+            x="-23"
+            y="-18"
+            width="46"
+            height="36"
+            rx="10"
+            fill="#FFFBEB"
+            stroke="#92400E"
+            strokeWidth="3"
+          />
+          <line x1="-14" y1="-13.5" x2="14" y2="-13.5" stroke="#FDE68A" strokeWidth="1.8" strokeLinecap="round" />
+          <text
+            x="0"
+            y="1"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize="24"
+            fontWeight="900"
+            fill="#451A03"
+          >
+            {numberTag}
+          </text>
         </g>
       )}
     </svg>
   );
 };
 
-/** Authentic Cut Banana Leaf (Miếng lá chuối) lying flat in 3/4 view */
-export const BananaLeafSvg: React.FC<{ className?: string }> = ({ className = 'w-16 h-11' }) => (
-  <svg viewBox="0 0 96 60" className={className} aria-hidden="true">
-    {/* Grounded contact shadow on wooden table */}
-    <ellipse cx="48" cy="36" rx="39" ry="18" fill="#3B1A06" opacity="0.24" />
-    {/* Broad cut rectangular-oval banana leaf blade with one slight natural split */}
-    <path
-      d="M11 30 Q12 13 25 11 L71 10 Q83 12 85 24 L77 27 L85 30 Q84 45 71 47 L24 48 Q12 46 11 30 Z"
-      fill="#1EA348"
-    />
-    {/* Upper 3/4 leaf blade sunlit sheen */}
-    <path
-      d="M13 28 Q14 15 26 13 L70 12 Q80 14 82 23 L13 28 Z"
-      fill="#2EC25B"
-      opacity="0.65"
-    />
-    {/* Fine parallel lateral banana-leaf veins (gân lá song song) */}
-    <g stroke="#157A35" strokeWidth="1.15" opacity="0.45" fill="none">
-      {[22, 30, 38, 46, 54, 62, 70].map((vx) => (
-        <g key={vx}>
-          <line x1={vx} y1="28" x2={vx + 2.5} y2="12.5" />
-          <line x1={vx} y1="30" x2={vx + 2.5} y2="45.5" />
-        </g>
-      ))}
-    </g>
-    <g stroke="#86EFAC" strokeWidth="0.9" opacity="0.35" fill="none">
-      {[25, 33, 41, 49, 57, 65].map((vx) => (
-        <g key={vx}>
-          <line x1={vx} y1="28" x2={vx + 2.5} y2="12.5" />
-          <line x1={vx} y1="30" x2={vx + 2.5} y2="45.5" />
-        </g>
-      ))}
-    </g>
-    {/* Prominent pale-green banana-leaf midrib (sống lá) */}
-    <path d="M11 30 Q47 27 82 29" stroke="#C6F6D5" strokeWidth="2.8" strokeLinecap="round" fill="none" />
-    <path d="M11 31 Q47 28 82 30" stroke="#15803D" strokeWidth="0.9" opacity="0.35" fill="none" />
-  </svg>
-);
+export const FOOD_BAG_SLOT_LAYOUTS: Record<
+  number,
+  Array<{ xPct: number; yPct: number; rot: number }>
+> = {
+  1: [{ xPct: 50, yPct: 38, rot: -4 }],
+  2: [
+    { xPct: 41, yPct: 38, rot: -8 },
+    { xPct: 59, yPct: 38, rot: 8 },
+  ],
+  3: [
+    { xPct: 36, yPct: 40, rot: -11 },
+    { xPct: 50, yPct: 36, rot: 0 },
+    { xPct: 64, yPct: 40, rot: 11 },
+  ],
+  4: [
+    { xPct: 34, yPct: 41, rot: -12 },
+    { xPct: 44, yPct: 36, rot: -4 },
+    { xPct: 56, yPct: 36, rot: 5 },
+    { xPct: 66, yPct: 41, rot: 12 },
+  ],
+  5: [
+    { xPct: 32, yPct: 42, rot: -13 },
+    { xPct: 41, yPct: 37, rot: -6 },
+    { xPct: 50, yPct: 34, rot: 0 },
+    { xPct: 59, yPct: 37, rot: 6 },
+    { xPct: 68, yPct: 42, rot: 13 },
+  ],
+};
 
-/** Bánh Giầy (white sticky rice cake), optionally resting on a cut banana leaf */
-export const BanhGiaySvg: React.FC<{ hasLeaf?: boolean; className?: string }> = ({
-  hasLeaf = false,
-  className = 'w-16 h-12',
-}) => (
-  <svg viewBox="0 0 88 62" className={className} aria-hidden="true">
-    {hasLeaf ? (
-      <g>
-        <ellipse cx="44" cy="39" rx="34" ry="16" fill="#3B1A06" opacity="0.22" />
-        <path
-          d="M11 34 Q12 18 24 16 L65 15 Q76 17 77 28 L71 31 L77 34 Q76 47 64 49 L23 50 Q12 48 11 34 Z"
-          fill="#1EA348"
+export function getFoodBagSlotLayout(
+  count: number,
+): Array<{ xPct: number; yPct: number; rot: number }> {
+  if (count <= 0) return [];
+  if (FOOD_BAG_SLOT_LAYOUTS[count]) return FOOD_BAG_SLOT_LAYOUTS[count];
+  return Array.from({ length: count }, (_, idx) => {
+    const t = count === 1 ? 0.5 : idx / (count - 1);
+    return {
+      xPct: 32 + t * 36,
+      yPct: 41 - Math.sin(t * Math.PI) * 7,
+      rot: (t - 0.5) * 26,
+    };
+  });
+}
+
+/** Traditional woven Thai cloth food pouch (túi đựng thức ăn) with open & tied-closed states */
+export const FoodBagSvg: React.FC<{
+  tubes?: Array<{ id: string; variant: number }>;
+  isClosed?: boolean;
+  showInternalTubes?: boolean;
+  draggedTubeId?: string | null;
+  selectedTubeId?: string | null;
+  highlight?: 'amber' | 'sky' | null;
+  className?: string;
+}> = ({
+  tubes = [],
+  isClosed = false,
+  showInternalTubes = true,
+  draggedTubeId = null,
+  selectedTubeId = null,
+  highlight = null,
+  className = 'w-full h-full',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const bagGradId = `foodBagBody-${uid}`;
+  const bagCavityClipId = `foodBagCavity-${uid}`;
+  const slotLayout = getFoodBagSlotLayout(tubes.length);
+
+  return (
+    <svg viewBox="0 0 210 205" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={bagGradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F5E3C3" />
+          <stop offset="55%" stopColor="#E4C696" />
+          <stop offset="100%" stopColor="#C89E63" />
+        </linearGradient>
+        <clipPath id={bagCavityClipId}>
+          <path d="M 52 -12 L 158 -12 L 158 92 C 158 140, 142 164, 105 164 C 68 164, 52 140, 52 92 Z" />
+        </clipPath>
+      </defs>
+
+      {/* Soft grounded shadow on wooden table */}
+      <ellipse cx="105" cy="182" rx="68" ry="15" fill="#451A03" opacity="0.25" />
+
+      {/* Highlight aura when dragging over or ready for placement */}
+      {highlight && (
+        <ellipse
+          cx="105"
+          cy="126"
+          rx="79"
+          ry="64"
+          fill={highlight === 'amber' ? '#FBBF24' : '#38BDF8'}
+          fillOpacity="0.16"
+          stroke={highlight === 'amber' ? '#F59E0B' : '#0EA5E9'}
+          strokeWidth="4.2"
         />
-        <path d="M13 32 Q14 20 25 18 L64 17 Q73 19 75 27 L13 32 Z" fill="#2EC25B" opacity="0.55" />
-        <g stroke="#157A35" strokeWidth="1" opacity="0.4" fill="none">
-          {[22, 31, 40, 49, 58, 66].map((vx) => (
-            <line key={vx} x1={vx} y1="18" x2={vx + 2} y2="47" />
-          ))}
-        </g>
-        <path d="M11 34 Q44 31 75 33" stroke="#C6F6D5" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-      </g>
-    ) : (
-      <ellipse cx="44" cy="37" rx="22" ry="12" fill="#3B1A06" opacity="0.18" />
-    )}
-    <ellipse cx="44" cy="31.5" rx="21" ry="12" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="0.9" />
-    <ellipse cx="44" cy="27.5" rx="20.5" ry="11.2" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="0.8" />
-    <ellipse cx="38" cy="24.5" rx="8" ry="3.2" fill="#F8FAFC" opacity="0.9" />
-  </svg>
-);
+      )}
 
-/** Simple clean porcelain-blue ceramic plate in 3/4 view for strong contrast with white bánh giầy */
+      {/* Open state: back cuff & dark pouch interior cavity + upright tubes occluded by front pouch wall */}
+      {!isClosed && (
+        <g>
+          <ellipse cx="105" cy="82" rx="56" ry="19" fill="#9A6B3B" stroke="#6E4420" strokeWidth="2" />
+          <ellipse cx="105" cy="84" rx="50" ry="15.5" fill="#4F2D12" />
+
+          {showInternalTubes && (
+            <g clipPath={`url(#${bagCavityClipId})`}>
+              {tubes.map((tube, idx) => {
+                const slot = slotLayout[idx % slotLayout.length];
+                const cx = (slot.xPct / 100) * 210;
+                const cy = (slot.yPct / 100) * 205;
+                const p = BAMBOO_TUBE_PALETTES[tube.variant % BAMBOO_TUBE_PALETTES.length];
+                const isDragged = draggedTubeId === tube.id;
+                const isSelected = selectedTubeId === tube.id;
+                return (
+                  <g
+                    key={tube.id}
+                    transform={`translate(${cx}, ${cy}) rotate(${slot.rot})`}
+                    opacity={isDragged ? 0.22 : 1}
+                  >
+                    {isSelected && (
+                      <rect
+                        x="-13"
+                        y="-42"
+                        width="26"
+                        height="78"
+                        rx="9"
+                        fill="#38BDF8"
+                        fillOpacity="0.28"
+                        stroke="#0EA5E9"
+                        strokeWidth="2.8"
+                      />
+                    )}
+                    <path
+                      d="M -10 -34 C -10 -38, 10 -38, 10 -34 L 11 32 C 11 37, -11 37, -11 32 Z"
+                      fill={p.body}
+                      stroke="#424C1D"
+                      strokeWidth="1.5"
+                    />
+                    <path d="M -8 -31 L -3 -31 L -3.5 31 L -8.5 31 Z" fill={p.mid} opacity="0.72" />
+                    <path d="M 2 -14 Q 6 -4 3 6" stroke={p.char} strokeWidth="2.3" strokeLinecap="round" opacity="0.42" fill="none" />
+                    <path d="M -10.5 -2 Q 0 1.5 10.5 -2" stroke={p.dark} strokeWidth="2.5" fill="none" strokeLinecap="round" />
+                    <ellipse cx="0" cy="-34.5" rx="10" ry="5.6" fill={p.rim} stroke="#424C1D" strokeWidth="1.4" />
+                    <ellipse cx="0" cy="-34.7" rx="7.2" ry="3.8" fill="#FFFDF5" />
+                  </g>
+                );
+              })}
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* Closed state: gathered & tied top fabric crown above pouch neck */}
+      {isClosed && (
+        <g>
+          <path
+            d="M 64 46 Q 86 35 105 42 Q 124 35 146 46 L 136 80 L 74 80 Z"
+            fill="#F3DFBC"
+            stroke="#7C4A22"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path d="M 88 44 L 94 78 M 105 42 L 105 78 M 122 44 L 116 78" stroke="#B68952" strokeWidth="1.8" opacity="0.7" fill="none" />
+        </g>
+      )}
+
+      {/* Main stitched fabric bag body (masks lower bases of upright tubes when open) */}
+      <path
+        d={
+          isClosed
+            ? 'M 66 78 C 46 105, 42 152, 56 172 C 66 181, 144 181, 154 172 C 168 152, 164 105, 144 78 Z'
+            : 'M 49 82 C 42 118, 43 156, 56 173 C 66 182, 144 182, 154 173 C 167 156, 168 118, 161 82 A 56 19 0 0 1 49 82 Z'
+        }
+        fill={`url(#${bagGradId})`}
+        stroke="#7C4A22"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+
+      {/* Traditional Thai woven brocade motif band across lower bag front */}
+      <path
+        d="M 48 138 Q 105 147 162 138 L 160 155 Q 105 164 50 155 Z"
+        fill="#B91C1C"
+        opacity="0.9"
+      />
+      <path
+        d="M 52 146 L 65 141 L 78 148 L 91 142 L 105 149 L 119 142 L 132 148 L 145 141 L 158 146"
+        stroke="#FCD34D"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+
+      {/* Open pouch front rim & relaxed drawstring cord loops */}
+      {!isClosed && (
+        <g>
+          <path
+            d="M 47 82 A 58 20 0 0 0 163 82"
+            fill="none"
+            stroke="#9A6B3B"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 48 80.5 A 57 19 0 0 0 162 80.5"
+            fill="none"
+            stroke="#F6E6CA"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path d="M 46 86 Q 36 102 44 114" stroke="#B91C1C" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          <path d="M 164 86 Q 174 102 166 114" stroke="#B91C1C" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+        </g>
+      )}
+
+      {/* Closed pouch drawstring tie & bow cinched around the neck */}
+      {isClosed && (
+        <g>
+          <rect x="64" y="73" width="82" height="10" rx="5" fill="#B91C1C" stroke="#7F1D1D" strokeWidth="1.6" />
+          <path d="M 105 78 C 89 67, 81 84, 102 80" fill="#DC2626" stroke="#7F1D1D" strokeWidth="1.5" />
+          <path d="M 105 78 C 121 67, 129 84, 108 80" fill="#DC2626" stroke="#7F1D1D" strokeWidth="1.5" />
+          <path d="M 102 81 L 92 98 M 108 81 L 118 98" stroke="#B91C1C" strokeWidth="3.4" strokeLinecap="round" />
+          <circle cx="105" cy="78" r="4.5" fill="#F59E0B" stroke="#7F1D1D" strokeWidth="1.4" />
+        </g>
+      )}
+    </svg>
+  );
+};
+
+/** Clean ceramic serving plate in 3/4 view contrasting with toasted bamboo Cơm Lam */
 export const ServePlateSvg: React.FC<{
   highlight?: 'amber' | 'sky' | null;
   className?: string;
 }> = ({ highlight = null, className = 'w-full h-full' }) => (
   <svg viewBox="0 0 220 140" className={className} aria-hidden="true">
     {/* Soft grounded contact shadow on wooden table */}
-    <ellipse cx="110" cy="80" rx="92" ry="40" fill="#451A03" opacity="0.24" />
-    {/* Tight elliptical focus rim hugging only the plate */}
+    <ellipse cx="110" cy="82" rx="92" ry="40" fill="#451A03" opacity="0.24" />
     {highlight && (
       <ellipse
         cx="110"
-        cy="73"
-        rx="96"
-        ry="42.5"
+        cy="74"
+        rx="97"
+        ry="43"
         fill={highlight === 'amber' ? '#FBBF24' : '#38BDF8'}
         fillOpacity="0.16"
         stroke={highlight === 'amber' ? '#F59E0B' : '#0EA5E9'}
         strokeWidth="4"
       />
     )}
-    {/* Ceramic underside thickness lip */}
-    <ellipse cx="110" cy="75" rx="92" ry="40" fill="#4E78A0" />
-    {/* Clean porcelain-blue plate top surface */}
-    <ellipse cx="110" cy="71" rx="92" ry="39" fill="#9BC3E6" stroke="#5B89B4" strokeWidth="1.5" />
-    {/* Subtle recessed inner well */}
-    <ellipse cx="110" cy="72" rx="71" ry="29" fill="#77A7D2" opacity="0.6" />
-    <ellipse cx="110" cy="73.5" rx="69.5" ry="27.5" fill="#B2D3F0" />
+    <ellipse cx="110" cy="77" rx="92" ry="40" fill="#4E78A0" />
+    <ellipse cx="110" cy="72" rx="92" ry="39" fill="#9BC3E6" stroke="#5B89B4" strokeWidth="1.5" />
+    <ellipse cx="110" cy="73" rx="71" ry="29" fill="#77A7D2" opacity="0.6" />
+    <ellipse cx="110" cy="74.5" rx="69.5" ry="27.5" fill="#CBE2F6" />
   </svg>
 );
 
-/** Traditional wooden & woven-bamboo Preservation Box (Hộp bảo quản bánh) in 3/4 tabletop perspective */
-export const StorageBoxSvg: React.FC<{
-  isClosed: boolean;
-  highlight?: boolean;
+/** Wide-mouth, low-walled rectangular woven rattan basket (giỏ mây hình chữ nhật, miệng rộng, thành thấp) for holding Khăn Piêu */
+export const RattanScarfBasketSvg: React.FC<{
+  highlight?: 'amber' | 'sky' | null;
   className?: string;
-}> = ({ isClosed, highlight = false, className = 'w-full h-full' }) => {
+}> = ({ highlight = null, className = 'w-full h-full' }) => {
   const uid = useId().replace(/:/g, '');
-  const wallGradId = `boxWall-${uid}`;
-  const lidGradId = `boxLid-${uid}`;
-  const floorClipId = `boxFloor-${uid}`;
-  const lidPanelClipId = `boxLidPanel-${uid}`;
+  const floorClipId = `rattanFloor-${uid}`;
+  const wallGradId = `rattanWall-${uid}`;
 
   return (
-    <svg viewBox="0 0 220 175" className={className} aria-hidden="true">
+    <svg viewBox="0 0 460 200" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={wallGradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#BA6522" />
-          <stop offset="65%" stopColor="#9C4D15" />
-          <stop offset="100%" stopColor="#7C3A10" />
+          <stop offset="0%" stopColor="#D89E4E" />
+          <stop offset="100%" stopColor="#9C6324" />
         </linearGradient>
-        <linearGradient id={lidGradId} x1="15%" y1="0%" x2="85%" y2="100%">
-          <stop offset="0%" stopColor="#F7D378" />
-          <stop offset="55%" stopColor="#E2A03D" />
-          <stop offset="100%" stopColor="#BE6E1D" />
-        </linearGradient>
+        {/* Clips subtle woven rattan floor texture cleanly inside the open rectangular interior */}
         <clipPath id={floorClipId}>
-          <path d="M 38 64 Q 38 58 45 58 L 175 58 Q 182 58 182 64 L 188 112 Q 189 119 181 119 L 39 119 Q 31 119 32 112 Z" />
-        </clipPath>
-        <clipPath id={lidPanelClipId}>
-          <path d="M 38 58 Q 38 54 44 54 L 176 54 Q 182 54 182 58 L 187 96 Q 188 101 182 101 L 38 101 Q 32 101 33 96 Z" />
+          <path d="M 40 26 L 420 26 Q 428 26 430 34 L 435 154 Q 435 160 427 160 L 33 160 Q 25 160 25 154 L 30 34 Q 32 26 40 26 Z" />
         </clipPath>
       </defs>
 
       {/* Soft grounded contact shadow on wooden table */}
       <path
-        d="M 22 146 Q 22 157 110 157 Q 198 157 198 146 L 194 139 L 26 139 Z"
-        fill="#451A03"
-        opacity="0.24"
+        d="M 32 165 L 428 165 L 438 186 Q 438 195 422 195 L 38 195 Q 22 195 22 186 Z"
+        fill="#3B1A08"
+        opacity="0.28"
       />
 
-      {/* Tight silhouette highlight matching open or closed state */}
+      {/* Gentle highlight halo when Xuong mentions the basket or when dragging over */}
       {highlight && (
         <path
-          d={
-            isClosed
-              ? 'M 28 45 Q 28 38 38 38 L 182 38 Q 192 38 192 45 L 203 102 Q 204 111 196 114 L 192 145 Q 191 154 180 154 L 40 154 Q 29 154 28 145 L 24 114 Q 16 111 17 102 Z'
-              : 'M 36 22 Q 36 15 45 15 L 175 15 Q 184 15 184 22 L 188 49 Q 193 52 194 60 L 200 112 L 192 145 Q 191 154 180 154 L 40 154 Q 29 154 28 145 L 20 112 L 26 60 Q 27 52 32 49 Z'
-          }
-          fill="#38BDF8"
-          fillOpacity="0.14"
-          stroke="#0EA5E9"
-          strokeWidth="4"
-          strokeLinejoin="round"
+          d="M 28 6 L 432 6 Q 446 6 448 20 L 456 176 Q 456 192 438 192 L 22 192 Q 4 192 4 176 L 12 20 Q 14 6 28 6 Z"
+          fill={highlight === 'amber' ? '#FDE68A' : '#BAE6FD'}
+          fillOpacity="0.22"
+          stroke={highlight === 'amber' ? '#F59E0B' : '#0EA5E9'}
+          strokeWidth="4.5"
         />
       )}
 
-      {/* OPEN STATE: compact hinged lid angled naturally behind the back rim */}
-      {!isClosed && (
-        <g>
-          {/* Outer rim of angled open lid */}
-          <path
-            d="M 39 24 Q 39 18 46 18 L 174 18 Q 181 18 181 24 L 186 52 L 34 52 Z"
-            fill="#9E5218"
-            stroke="#6F340E"
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          {/* Inner lid wooden frame */}
-          <path
-            d="M 43 27 Q 43 23 48 23 L 172 23 Q 177 23 177 27 L 181 49 L 39 49 Z"
-            fill="#C9762C"
-          />
-          {/* Recessed lid woven bamboo lining (warm muted tone so it stays behind the tray) */}
-          <path
-            d="M 48 30 Q 48 27 52 27 L 168 27 Q 172 27 172 30 L 175 47 L 45 47 Z"
-            fill="#EED086"
-          />
-          <g stroke="#C6892C" strokeWidth="1.2" opacity="0.32" fill="none">
-            <line x1="47" y1="35" x2="173" y2="35" />
-            <line x1="46" y1="42" x2="174" y2="42" />
-          </g>
-          {/* Subtle inner rim shadow along hinge crease */}
-          <rect x="38" y="45" width="144" height="5" fill="#7C3A10" opacity="0.26" />
-        </g>
-      )}
-
-      {/* BOX BASE BODY (rounded 3/4 trapezoid resting stably on wooden table) */}
-      {/* Outer upper wood rim */}
+      {/* Subtle braided rattan carrying handles at left & right upper corners */}
       <path
-        d="M 29 56 Q 29 48 39 48 L 181 48 Q 191 48 191 56 L 198 112 Q 199 122 189 124 L 31 124 Q 21 122 22 112 Z"
-        fill="#D58235"
-        stroke="#6F340E"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-      {/* Rim top highlight bevel */}
-      <path
-        d="M 39 50 L 181 50"
-        stroke="#F6D58E"
-        strokeWidth="1.8"
+        d="M 25 68 C 8 68, 8 106, 23 106"
+        fill="none"
+        stroke="#7A4918"
+        strokeWidth="7"
         strokeLinecap="round"
-        opacity="0.7"
+      />
+      <path
+        d="M 25 68 C 11 68, 11 106, 23 106"
+        fill="none"
+        stroke="#D8A152"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 435 68 C 452 68, 452 106, 437 106"
+        fill="none"
+        stroke="#7A4918"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 435 68 C 449 68, 449 106, 437 106"
+        fill="none"
+        stroke="#D8A152"
+        strokeWidth="3.2"
+        strokeLinecap="round"
       />
 
-      {/* Recessed interior cavity when open */}
-      {!isClosed && (
-        <g>
-          {/* Inner depth walls */}
-          <path
-            d="M 36 58 Q 36 54 42 54 L 178 54 Q 184 54 184 58 L 190 112 Q 191 119 183 119 L 37 119 Q 29 119 30 112 Z"
-            fill="#8C4414"
-          />
-          {/* Sunlit woven bamboo inner bottom bed (matching BambooMetSvg) */}
-          <g clipPath={`url(#${floorClipId})`}>
-            <rect x="28" y="56" width="164" height="66" fill="#F4D382" />
-            {/* Shaded back inner wall drop */}
-            <path d="M 32 58 L 188 58 L 186 71 L 34 71 Z" fill="#C48332" opacity="0.45" />
-            <path d="M 32 58 L 43 69 L 38 119 L 29 119 Z" fill="#A86520" opacity="0.28" />
-            <path d="M 188 58 L 177 69 L 182 119 L 191 119 Z" fill="#A86520" opacity="0.28" />
-            {/* Subtle bamboo mat weave */}
-            <g stroke="#C98B2B" strokeWidth="1.3" opacity="0.34" fill="none">
-              {[74, 84, 94, 104, 113].map((y) => (
-                <line key={`bh-${y}`} x1="32" y1={y} x2="188" y2={y} />
-              ))}
-              {[-10, 10, 30, 50, 70, 90, 110, 130, 150, 170].map((x) => (
-                <line key={`bd1-${x}`} x1={x} y1="62" x2={x + 36} y2="122" />
-              ))}
-              {[25, 45, 65, 85, 105, 125, 145, 165, 185, 205].map((x) => (
-                <line key={`bd2-${x}`} x1={x} y1="62" x2={x - 36} y2="122" />
-              ))}
-            </g>
-          </g>
-          {/* Two small brass back hinges joining lid to back rim */}
-          <rect x="64" y="45" width="14" height="7" rx="2" fill="#EAB308" stroke="#78350F" strokeWidth="1.2" />
-          <rect x="142" y="45" width="14" height="7" rx="2" fill="#EAB308" stroke="#78350F" strokeWidth="1.2" />
-        </g>
-      )}
-
-      {/* Front vertical wooden wall of the box */}
+      {/* Outer low-walled rectangular rattan body (front & side walls) */}
       <path
-        d="M 22 114 Q 22 122 31 122 L 189 122 Q 198 122 198 114 L 191 142 Q 189 150 179 150 L 41 150 Q 31 150 29 142 Z"
+        d="M 32 18 L 428 18 L 442 158 L 432 180 Q 428 188 416 188 L 44 188 Q 32 188 28 180 L 18 158 Z"
         fill={`url(#${wallGradId})`}
-        stroke="#6F340E"
-        strokeWidth="2.2"
+        stroke="#6D3F14"
+        strokeWidth="2.4"
         strokeLinejoin="round"
       />
-      {/* Subtle wood grain curve on front face */}
-      <path d="M 42 134 Q 110 138 178 134" stroke="#7C3A10" strokeWidth="1.4" opacity="0.35" fill="none" />
-      {/* Brass/bamboo front clasp tab */}
-      <rect x="92" y="127" width="36" height="11" rx="4.5" fill="#F4C75C" stroke="#78350F" strokeWidth="1.5" />
-      <line x1="97" y1="130" x2="123" y2="130" stroke="#FEF3C7" strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
 
-      {/* CLOSED STATE: smooth beveled wooden & woven-bamboo lid seated flush on top of box */}
-      {isClosed && (
-        <g>
-          {/* Lid lower overhang lip */}
-          <path
-            d="M 21 101 L 199 101 L 197 112 Q 196 119 187 119 L 33 119 Q 24 119 23 112 Z"
-            fill="#9E5218"
-            stroke="#6F340E"
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          {/* Main lid upper sloped face */}
-          <path
-            d="M 31 48 Q 31 41 40 41 L 180 41 Q 189 41 189 48 L 199 101 Q 199 109 189 109 L 31 109 Q 21 109 21 101 Z"
-            fill="#C9742A"
-            stroke="#6F340E"
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          {/* Inset woven bamboo top panel */}
-          <g clipPath={`url(#${lidPanelClipId})`}>
-            <rect x="28" y="50" width="164" height="56" fill={`url(#${lidGradId})`} />
-            <g stroke="#B96A1D" strokeWidth="1.4" opacity="0.34" fill="none">
-              {[62, 72, 82, 92].map((y) => (
-                <line key={`lh-${y}`} x1="30" y1={y} x2="190" y2={y} />
-              ))}
-              {[-10, 12, 34, 56, 78, 100, 122, 144, 166].map((x) => (
-                <line key={`ld1-${x}`} x1={x} y1="50" x2={x + 34} y2="104" />
-              ))}
-              {[24, 46, 68, 90, 112, 134, 156, 178, 200].map((x) => (
-                <line key={`ld2-${x}`} x1={x} y1="50" x2={x - 34} y2="104" />
-              ))}
-            </g>
-            {/* Soft top-left highlight */}
-            <ellipse cx="78" cy="68" rx="36" ry="12" fill="#FDEAA8" opacity="0.35" />
-          </g>
-          {/* Panel bevel border */}
-          <path
-            d="M 38 58 Q 38 54 44 54 L 176 54 Q 182 54 182 58 L 187 96 Q 188 101 182 101 L 38 101 Q 32 101 33 96 Z"
-            fill="none"
-            stroke="#8C4414"
-            strokeWidth="1.8"
-          />
-          {/* Top wooden/bamboo lid handle */}
-          <path
-            d="M 92 73 C 92 62, 128 62, 128 73"
-            fill="none"
-            stroke="#6F340E"
-            strokeWidth="6.5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 92 72.5 C 92 62, 128 62, 128 72.5"
-            fill="none"
-            stroke="#E5A24C"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-          {/* Center brass latch bridging closed lid lip to box base */}
-          <rect x="96" y="108" width="28" height="16" rx="4" fill="#F4C75C" stroke="#78350F" strokeWidth="1.6" />
-          <circle cx="110" cy="116" r="2.5" fill="#78350F" />
-        </g>
-      )}
+      {/* Inner back & side wall depth */}
+      <path
+        d="M 36 15 L 424 15 Q 434 15 435 25 L 438 158 Q 438 164 430 164 L 30 164 Q 22 164 22 158 L 25 25 Q 26 15 36 15 Z"
+        fill="#A46D2D"
+      />
+
+      {/* Wide, open flat woven rattan floor (no dividers, scarves stay clearly visible) */}
+      <path
+        d="M 40 26 L 420 26 Q 428 26 430 34 L 435 154 Q 435 160 427 160 L 33 160 Q 25 160 25 154 L 30 34 Q 32 26 40 26 Z"
+        fill="#F2D7A0"
+        stroke="#8C5921"
+        strokeWidth="1.6"
+      />
+
+      {/* Subtle woven rattan floor texture inside the open base */}
+      <g clipPath={`url(#${floorClipId})`} stroke="#D8B36F" strokeWidth="1.4" opacity="0.65">
+        {Array.from({ length: 16 }).map((_, i) => {
+          const x = 44 + i * 24;
+          return <line key={`rv-${i}`} x1={x} y1="24" x2={x - 4} y2="164" />;
+        })}
+        {Array.from({ length: 8 }).map((_, i) => {
+          const y = 38 + i * 16;
+          return <line key={`rh-${i}`} x1="24" y1={y} x2="436" y2={y} opacity="0.7" />;
+        })}
+      </g>
+
+      {/* Low front woven wall facade & rattan weave ribs below the front rim */}
+      <path
+        d="M 21 162 L 439 162 L 431 180 Q 427 187 415 187 L 45 187 Q 33 187 29 180 Z"
+        fill="#BA7D33"
+        stroke="#6D3F14"
+        strokeWidth="2"
+      />
+      <g stroke="#7B4917" strokeWidth="1.4" opacity="0.48" fill="none">
+        <line x1="26" y1="171" x2="434" y2="171" />
+        <line x1="31" y1="179" x2="429" y2="179" />
+        {Array.from({ length: 15 }).map((_, i) => {
+          const x = 48 + i * 26;
+          return <line key={`fw-${i}`} x1={x} y1="162" x2={x - 2} y2="187" />;
+        })}
+      </g>
+
+      {/* Crisp braided top rattan rim framing the wide rectangular opening */}
+      <path
+        d="M 35 13 L 425 13 Q 436 13 437 24 L 441 155 Q 441 163 431 163 L 29 163 Q 19 163 19 155 L 23 24 Q 24 13 35 13 Z"
+        fill="none"
+        stroke="#6D3F14"
+        strokeWidth="8.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 35 13 L 425 13 Q 436 13 437 24 L 441 155 Q 441 163 431 163 L 29 163 Q 19 163 19 155 L 23 24 Q 24 13 35 13 Z"
+        fill="none"
+        stroke="#E4B25E"
+        strokeWidth="5.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 35 13 L 425 13 Q 436 13 437 24 L 441 155 Q 441 163 431 163 L 29 163 Q 19 163 19 155 L 23 24 Q 24 13 35 13 Z"
+        fill="none"
+        stroke="#9C6324"
+        strokeWidth="1.6"
+        strokeDasharray="6 6"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 };
@@ -1465,15 +1770,22 @@ const CON_COLORS = [
 export const QuaConSvg: React.FC<{
   variant?: number;
   numberBadge?: number;
+  grounded?: boolean;
   className?: string;
 }> = ({
   variant = 0,
   numberBadge,
+  grounded = false,
   className = 'w-16 h-20',
 }) => {
   const [c1, c2, c3, c4] = CON_COLORS[variant % CON_COLORS.length];
   return (
     <svg viewBox="0 0 80 104" className={className} aria-hidden="true">
+      {/* Grounded contact shadow when resting on sandy courtyard / grass */}
+      {grounded && (
+        <ellipse cx="40" cy="80" rx="23" ry="7.5" fill="#78582A" opacity="0.28" />
+      )}
+
       {/* Long braided throwing cord curving upwards */}
       <path
         d="M40 34 Q46 14 62 8"
@@ -1516,6 +1828,316 @@ export const QuaConSvg: React.FC<{
       ) : (
         <circle cx="40" cy="52" r="5" fill="#FFFBEB" stroke="#1E293B" strokeWidth="1.5" />
       )}
+    </svg>
+  );
+};
+
+const BASKET_SLOTS = [
+  { cx: 68, cy: 70 },
+  { cx: 92, cy: 71 },
+  { cx: 116, cy: 70 },
+  { cx: 79, cy: 64 },
+  { cx: 105, cy: 64 },
+  { cx: 58, cy: 73 },
+  { cx: 126, cy: 73 },
+  { cx: 92, cy: 62 },
+  { cx: 104, cy: 75 },
+];
+
+/** Traditional woven Thai bamboo basket (Giỏ đan tre có nắp) with grounded-lid physics and interior occlusion */
+export const BambooBasketSvg: React.FC<{
+  isOpen: boolean;
+  lidProgress?: number;
+  hideLid?: boolean;
+  ballVariants?: number[];
+  highlight?: 'amber' | 'sky' | null;
+  className?: string;
+}> = ({
+  isOpen,
+  lidProgress,
+  hideLid = false,
+  ballVariants = [],
+  highlight = null,
+  className = 'w-full h-full',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const bodyGradId = `basketBody-${uid}`;
+  const lidGradId = `basketLid-${uid}`;
+  const cavityClipId = `basketCavity-${uid}`;
+
+  const effectiveLidT = lidProgress !== undefined ? Math.max(0, Math.min(1, lidProgress)) : isOpen ? 1 : 0;
+  const showInsideBalls = isOpen || effectiveLidT > 0.15;
+  const easeT = effectiveLidT * effectiveLidT * (3 - 2 * effectiveLidT);
+  const lidX = 92 + (170 - 92) * easeT;
+  const lidY = 68 + (139 - 68) * easeT - 60 * Math.sin(Math.PI * effectiveLidT);
+  const lidScale = 1 - 0.16 * easeT;
+  const lidRot = 8 * Math.sin(Math.PI * effectiveLidT);
+  const lidShadowOpacity = Math.max(0, (effectiveLidT - 0.72) / 0.28) * 0.5;
+
+  return (
+    <svg viewBox="0 0 184 162" className={`overflow-visible ${className}`} aria-hidden="true">
+      <defs>
+        <linearGradient id={bodyGradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#E4B35A" />
+          <stop offset="55%" stopColor="#C8872F" />
+          <stop offset="100%" stopColor="#9A5B18" />
+        </linearGradient>
+        <linearGradient id={lidGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F5CF74" />
+          <stop offset="100%" stopColor="#BD7421" />
+        </linearGradient>
+        {/* Clips Quả Còn strictly inside the basket's interior walls */}
+        <clipPath id={cavityClipId}>
+          <path d="M 42 46 C 42 46, 142 46, 142 46 L 143 76 C 143 108, 128 128, 92 128 C 56 128, 41 108, 41 76 Z" />
+        </clipPath>
+      </defs>
+
+      {/* Contact shadow on sandy courtyard */}
+      <ellipse cx="92" cy="142" rx="68" ry="13" fill="#B59B62" opacity="0.52" />
+
+      {/* Focus highlight ring */}
+      {highlight && (
+        <ellipse
+          cx="92"
+          cy="94"
+          rx="74"
+          ry="58"
+          fill={highlight === 'amber' ? '#FBBF24' : '#38BDF8'}
+          fillOpacity="0.16"
+          stroke={highlight === 'amber' ? '#F59E0B' : '#0EA5E9'}
+          strokeWidth="4"
+        />
+      )}
+
+      {/* Back dark opening cavity */}
+      <ellipse cx="92" cy="70" rx="54" ry="19" fill="#6D3812" />
+      <ellipse cx="92" cy="71" rx="49" ry="16" fill="#4A240B" />
+
+      {/* Stashed Quả Còn seated inside basket bowl (occluded cleanly by woven front body & rim) */}
+      {showInsideBalls && (
+        <g clipPath={`url(#${cavityClipId})`}>
+          {ballVariants.slice(0, 9).map((variant, idx) => {
+            const [c1, c2, c3, c4] = CON_COLORS[variant % CON_COLORS.length];
+            const pos = BASKET_SLOTS[idx % BASKET_SLOTS.length];
+            return (
+              <g key={idx} transform={`translate(${pos.cx}, ${pos.cy}) scale(0.56)`}>
+                <path d="M0 -8 Q4 -19 14 -23" stroke="#78350F" strokeWidth="3" strokeLinecap="round" fill="none" />
+                <path d="M0 10 L-4 22 M0 10 L4 22" stroke={c2} strokeWidth="3.5" strokeLinecap="round" />
+                <polygon points="0,-14 14,0 0,0" fill={c1} stroke="#1E293B" strokeWidth="1.5" />
+                <polygon points="0,-14 -14,0 0,0" fill={c2} stroke="#1E293B" strokeWidth="1.5" />
+                <polygon points="-14,0 0,0 0,14" fill={c3} stroke="#1E293B" strokeWidth="1.5" />
+                <polygon points="14,0 0,0 0,14" fill={c4} stroke="#1E293B" strokeWidth="1.5" />
+                <circle cx="0" cy="0" r="3.5" fill="#FFFBEB" />
+              </g>
+            );
+          })}
+        </g>
+      )}
+
+      {/* Woven basket body */}
+      <path
+        d="M38 72 C36 108, 48 138, 62 141 L122 141 C136 138, 148 108, 146 72 A54 18 0 0 1 38 72 Z"
+        fill={`url(#${bodyGradId})`}
+        stroke="#78350F"
+        strokeWidth="2.2"
+      />
+      {/* Woven basket texture bands */}
+      <g stroke="#7C3A10" strokeWidth="1.5" opacity="0.34" fill="none">
+        <path d="M41 90 Q92 103 143 90" />
+        <path d="M46 108 Q92 120 138 108" />
+        <path d="M54 125 Q92 135 130 125" />
+        <path d="M68 78 Q66 108 72 140" />
+        <path d="M92 82 L92 141" />
+        <path d="M116 78 Q118 108 112 140" />
+      </g>
+
+      {/* Thick braided top rim */}
+      <path
+        d="M35 72 A57 19 0 0 0 149 72"
+        fill="none"
+        stroke="#9A5416"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M36 70.5 A56 18.5 0 0 0 148 70.5"
+        fill="none"
+        stroke="#E4AC54"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+
+      {/* Woven lid: seated tightly on top rim when closed (t=0) or resting flat on sand beside basket (t=1) */}
+      {!hideLid && (
+        <g>
+          {lidShadowOpacity > 0.01 && (
+            <ellipse
+              cx={lidX}
+              cy={lidY + 4}
+              rx={56 * lidScale}
+              ry={14 * lidScale}
+              fill="#B59B62"
+              opacity={lidShadowOpacity}
+            />
+          )}
+          <g transform={`translate(${lidX}, ${lidY}) rotate(${lidRot}) scale(${lidScale})`}>
+            <ellipse cx="0" cy="2" rx="55" ry="18" fill="#8C4414" />
+            <path
+              d="M-53 0 C-50 -26, -26 -34, 0 -34 C26 -34, 50 -26, 53 0 A53 16 0 0 1 -53 0 Z"
+              fill={`url(#${lidGradId})`}
+              stroke="#78350F"
+              strokeWidth="2.2"
+            />
+            <path d="M-40 -10 Q0 -1 40 -10" stroke="#9A5416" strokeWidth="2" opacity="0.4" fill="none" />
+            <path d="M-29 -22 Q0 -15 29 -22" stroke="#9A5416" strokeWidth="1.8" opacity="0.4" fill="none" />
+            <path d="M-12 -33 C-12 -44, 12 -44, 12 -33" fill="none" stroke="#78350F" strokeWidth="5.2" strokeLinecap="round" />
+            <path d="M-12 -33.5 C-12 -44, 12 -44, 12 -33.5" fill="none" stroke="#E4AC54" strokeWidth="2.4" strokeLinecap="round" />
+          </g>
+        </g>
+      )}
+    </svg>
+  );
+};
+
+/** 9 cleanly separated non-overlapping slots nestled inside the wide-mouth Stage 3 bamboo basket (viewBox 320x210) */
+export const CON_BASKET_SLOTS: ReadonlyArray<{ xPct: number; yPct: number }> = [
+  { xPct: 24, yPct: 35.5 },
+  { xPct: 41.3, yPct: 35.5 },
+  { xPct: 58.7, yPct: 35.5 },
+  { xPct: 76, yPct: 35.5 },
+  { xPct: 17.5, yPct: 45 },
+  { xPct: 33.8, yPct: 48 },
+  { xPct: 50, yPct: 49 },
+  { xPct: 66.2, yPct: 48 },
+  { xPct: 82.5, yPct: 45 },
+];
+
+/** Back interior layer of the wide-mouth Stage 3 bamboo basket (renders behind interactive ball buttons) */
+export const TungConBasketBackSvg: React.FC<{
+  highlight?: 'amber' | 'sky' | null;
+  className?: string;
+}> = ({ highlight = null, className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 320 210" className={`overflow-visible ${className}`} aria-hidden="true">
+    {/* Contact shadow on sandy courtyard */}
+    <ellipse cx="160" cy="186" rx="134" ry="20" fill="#B59B62" opacity="0.52" />
+
+    {/* Optional focus highlight halo when Xương refers to the basket or dragging over */}
+    {highlight && (
+      <ellipse
+        cx="160"
+        cy="112"
+        rx="142"
+        ry="72"
+        fill={highlight === 'amber' ? '#FBBF24' : '#38BDF8'}
+        fillOpacity="0.16"
+        stroke={highlight === 'amber' ? '#F59E0B' : '#0EA5E9'}
+        strokeWidth="4.5"
+      />
+    )}
+
+    {/* Wide oval back rim & dark warm interior bowl */}
+    <ellipse cx="160" cy="84" rx="130" ry="42" fill="#7A3F13" stroke="#5A2B09" strokeWidth="2.4" />
+    <ellipse cx="160" cy="86" rx="122" ry="37" fill="#4E260B" />
+    <ellipse cx="160" cy="94" rx="108" ry="27" fill="#3D1C06" opacity="0.82" />
+  </svg>
+);
+
+/** Front woven bamboo belly, braided front rim & grounded animated lid (renders in front of ball lower bases) */
+export const TungConBasketFrontSvg: React.FC<{
+  isOpen: boolean;
+  lidProgress?: number;
+  className?: string;
+}> = ({ isOpen, lidProgress, className = 'w-full h-full' }) => {
+  const uid = useId().replace(/:/g, '');
+  const bodyGradId = `tcBasketBody-${uid}`;
+  const lidGradId = `tcBasketLid-${uid}`;
+
+  const effectiveLidT =
+    lidProgress !== undefined ? Math.max(0, Math.min(1, lidProgress)) : isOpen ? 1 : 0;
+  const easeT = effectiveLidT * effectiveLidT * (3 - 2 * effectiveLidT);
+  const lidX = 160 + (278 - 160) * easeT;
+  const lidY = 82 + (176 - 82) * easeT - 74 * Math.sin(Math.PI * effectiveLidT);
+  const lidScaleX = 1 - 0.36 * easeT;
+  const lidScaleY = 1 - 0.44 * easeT;
+  const lidRot = 7 * Math.sin(Math.PI * effectiveLidT);
+  const lidShadowOpacity = Math.max(0, (effectiveLidT - 0.65) / 0.35) * 0.48;
+
+  return (
+    <svg viewBox="0 0 320 210" className={`overflow-visible ${className}`} aria-hidden="true">
+      <defs>
+        <linearGradient id={bodyGradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#EAC16A" />
+          <stop offset="55%" stopColor="#CA8930" />
+          <stop offset="100%" stopColor="#9A5B18" />
+        </linearGradient>
+        <linearGradient id={lidGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F5CF74" />
+          <stop offset="100%" stopColor="#BD7421" />
+        </linearGradient>
+      </defs>
+
+      {/* Woven front belly body covering only the lower bases below the wide mouth curve */}
+      <path
+        d="M 30 84 C 30 144, 58 184, 96 188 L 224 188 C 262 184, 290 144, 290 84 A 130 42 0 0 1 30 84 Z"
+        fill={`url(#${bodyGradId})`}
+        stroke="#78350F"
+        strokeWidth="2.4"
+      />
+
+      {/* Bamboo weave texture bands */}
+      <g stroke="#7C3A10" strokeWidth="1.6" opacity="0.34" fill="none">
+        <path d="M 38 118 Q 160 150 282 118" />
+        <path d="M 52 146 Q 160 174 268 146" />
+        <path d="M 74 170 Q 160 188 246 170" />
+        <path d="M 88 114 Q 86 150 96 186" />
+        <path d="M 124 122 Q 124 156 128 188" />
+        <path d="M 160 126 L 160 188" />
+        <path d="M 196 122 Q 196 156 192 188" />
+        <path d="M 232 114 Q 234 150 224 186" />
+      </g>
+
+      {/* Thick braided front rim */}
+      <path
+        d="M 28 84 A 132 43 0 0 0 292 84"
+        fill="none"
+        stroke="#9A5416"
+        strokeWidth="9.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 29 82 A 131 42 0 0 0 291 82"
+        fill="none"
+        stroke="#E4AC54"
+        strokeWidth="3.8"
+        strokeLinecap="round"
+      />
+
+      {/* Woven bamboo lid: seated tightly over the wide rim when closed (t=0) or resting flat on sand beside basket (t=1) */}
+      <g>
+        {lidShadowOpacity > 0.01 && (
+          <ellipse
+            cx={lidX}
+            cy={lidY + 8}
+            rx={130 * lidScaleX}
+            ry={38 * lidScaleY}
+            fill="#B59B62"
+            opacity={lidShadowOpacity}
+          />
+        )}
+        <g transform={`translate(${lidX}, ${lidY}) rotate(${lidRot}) scale(${lidScaleX}, ${lidScaleY})`}>
+          <ellipse cx="0" cy="4" rx="131" ry="42" fill="#8C4414" />
+          <path
+            d="M -129 0 C -120 -36, -64 -48, 0 -48 C 64 -48, 120 -36, 129 0 A 129 40 0 0 1 -129 0 Z"
+            fill={`url(#${lidGradId})`}
+            stroke="#78350F"
+            strokeWidth="2.4"
+          />
+          <path d="M -98 -14 Q 0 2 98 -14" stroke="#9A5416" strokeWidth="2.2" opacity="0.38" fill="none" />
+          <path d="M -68 -30 Q 0 -18 68 -30" stroke="#9A5416" strokeWidth="2" opacity="0.38" fill="none" />
+          <path d="M -18 -46 C -18 -60, 18 -60, 18 -46" fill="none" stroke="#78350F" strokeWidth="6.2" strokeLinecap="round" />
+          <path d="M -18 -46.5 C -18 -60, 18 -60, 18 -46.5" fill="none" stroke="#E4AC54" strokeWidth="2.8" strokeLinecap="round" />
+        </g>
+      </g>
     </svg>
   );
 };

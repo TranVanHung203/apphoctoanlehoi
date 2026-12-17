@@ -1,0 +1,280 @@
+﻿VẬN DỤNG CHUNG CHƯƠNG 1 – CÙNG XƯƠNG THAM GIA LỄ HỘI HOA BAN
+I. MỤC TIÊU
+Kiến thức và kĩ năng Toán học: Vận dụng tám mục tiêu cốt lõi của Chương 1 theo Mục lục Toán lớp 1 – Thành Nhân, tr. 1–2, đối chiếu CT GDPT 2018 môn Toán lớp 1, tr. 1–2: so sánh số lượng bằng tương ứng 1–1; đếm và nhận biết số lượng đến 10; ý nghĩa số 0; so sánh và xếp thứ tự số đến 10; tách và gộp số; phép cộng đến 10; phép trừ đến 10; vận dụng bảng cộng, bảng trừ để cộng, trừ trong phạm vi 10; không bắt buộc một cách tính. Mỗi mục tiêu đích được phân cho một khu vực duy nhất; kiến thức nền tất yếu có thể được sử dụng nhưng không tự gán thành mục tiêu ở khu vực khác.
+Nội dung văn hóa, đời sống: Tìm hiểu một số nét văn hóa của dân tộc Thái thông qua Lễ hội Hoa Ban, khăn piêu, cơm lam và trò tung còn.
+II. CÁC HOẠT ĐỘNG HỌC
+Vận dụng
+1. Thiết kế chung
+Bối cảnh: Cùng Xương tham gia Lễ hội Hoa Ban mùa xuân với núi đồi, hoa ban, gian hàng và sân hội. Ba khu vực trải nghiệm gồm gian hàng khăn piêu để xác định số khăn và chọn khung treo; gian hàng ẩm thực dân tộc Thái để chọn giỏ chưa có cơm lam, xếp bốn phần cơm lam, gom hai phần và chia phần ăn, phần mang về; sân tung còn để cất ba trong chín quả vào giỏ, xác định số còn lại để Xương tự tung và thu nhặt các quả đã tung. Các khu vực có mục tiêu đích không trùng nhau; HS tự chọn thứ tự.
+Nhân vật: Xương là nhân vật chính duy nhất xuất hiện, dẫn dắt và tham gia xuyên suốt toàn bộ bài. Dùng đúng mẫu nhân vật, xưng “mình”, gọi HS là “bạn”; sử dụng “chúng mình” khi cùng thực hiện công việc. Không thêm nhân vật phụ, người chơi, người bán hàng hoặc người hỗ trợ để tạo dữ kiện, giao nhiệm vụ hay diễn hoạt. HS tương tác trực tiếp với đồ vật và hỗ trợ Xương.
+Phong cách giao diện: Màn hình ngang, minh họa 2D, màu phẳng, đường nét rõ, hạn chế đổ bóng và họa tiết nhỏ. Bàn, giỏ tre, đĩa và túi đựng nhìn chếch từ trên xuống, có chiều sâu nhẹ; ống cơm lam tách rõ từng đơn vị, giữ đúng hình dạng ống tre. Giữ background và góc nhìn trong từng khu vực; đồ vật xuất hiện, ẩn hoặc thay đổi trạng thái theo tiến trình. Chỉ diễn hoạt Xương khi cần cho công việc; không nướng, chẻ ống tre, quét cảnh hoặc múa xòe. Ở gian hàng ẩm thực dân tộc Thái, chỉ tập trung vào cơm lam, bỏ mọi món ăn và đồ trang trí không liên quan ở màn cận cảnh; dùng năm giỏ tre cùng kích thước có nắp và thẻ số lượng để HS đọc số. Chỉ mở giỏ được chọn để kiểm chứng ở nhịp 1; bốn giỏ còn lại đóng nắp khi xếp ở nhịp 2. Từ nhịp 3 chỉ hiện hai nhóm cần gom và giỏ đựng; nhịp 4 chỉ hiện nhóm năm ống và hai đích đựng. Giữ ID và trạng thái vật đã cất ngoài vùng nhìn. Riêng sân tung còn, bố trí một vạch mức ném cách xa cột còn; nhóm chín quả đặt trên mặt đất ngay sau vạch, cùng phía Xương đứng, không có đường viền tròn. HS trực tiếp cất ba trong chín quả vào giỏ, chọn số quả còn lại; sau khi đúng, Xương tự động tung sáu quả, không cần HS chạm từng quả. Sau khi chơi, HS thu nhặt đúng các quả đã tung. Mọi đồ vật và nhân vật phải có điểm tựa, vị trí tiếp xúc, phối cảnh và lớp che khuất hợp vật lý. Nắp được cầm khi mở/đậy, khi tháo ra đặt trên mặt bàn/mặt đất hoặc cất ngoài vùng nhìn; vật trong giỏ/túi nằm trong lòng vật chứa và bị thành trước che đúng mức. Không để nắp, đồ vật đã thả hoặc chân nhân vật lơ lửng, xuyên thành/đáy; chỉ vật đang được cầm, kéo hoặc bay có thể ở trên không trong diễn hoạt. Hình minh họa mới dùng đúng mẫu Xương được cung cấp, tham khảo asset SVG của bộ thiết kế Ocean Math: màu phẳng, hình khối gọn, nét rõ, hạn chế chi tiết và đổ bóng; không thay nhân vật bằng ký hiệu hoặc mẫu khác.
+Số lượng màn hình: 4 background (1 toàn cảnh, 3 cận cảnh), 3 khu vực tương tác, 8 nhịp nhiệm vụ. Màn 1: Bài 1–2; Màn 2: Bài 3, 4, 6, 5 (4 nhịp); Màn 3: Bài 7, 8 (2 nhịp). Màn 1 có 2 nhịp. Sau mỗi nhịp, Xương dùng một đoạn voice ngắn nhắc lại mục tiêu vừa vận dụng trên chính trạng thái kết quả, không tạo màn hoặc hình gợi nhớ riêng.
+Sơ đồ tiến trình: Giới thiệu lễ hội → Giới thiệu lần lượt ba khu vực → HS tự chọn khu vực → Thực hiện từng nhịp, hoàn thành công việc và nghe voice nhắc lại mục tiêu → Hoàn thành khu vực → HS chạm nút quay lại toàn cảnh → Chọn khu vực chưa hoàn thành hoặc kết thúc khi đã hoàn thành cả ba.
+Voice và hỗ trợ HS: Dùng từ ngữ quen thuộc, chỉ sử dụng khái niệm và thuật ngữ Toán mà HS đã học đến Chương 1 lớp 1. Không dùng “vừa đủ” trong lời giao nhiệm vụ, câu hỏi, phản hồi hoặc hướng dẫn dành cho HS; diễn đạt bằng việc cụ thể, số đã biết và điều cần tìm, không đọc sẵn đáp án. Câu giao việc ngắn, rõ đồ vật, thao tác và nơi đặt. Khi mục tiêu là xác định số lượng vật cần lấy, thống nhất đơn vị đếm của lời dẫn, câu hỏi và phản hồi với chính đồ vật HS thao tác; tránh bắt HS chuyển đổi từ số lần thực hiện sang số vật nếu không phải mục tiêu. Lời thoại chỉ phát khi đồ vật được nhắc đến đã xuất hiện; làm nổi bật đúng đối tượng khi dùng “này”, “đó”, không làm nổi bật riêng đáp án đúng. HS chạm biểu tượng loa hoặc Xương để nghe lại yêu cầu hiện tại mà không thay đổi trạng thái đã thao tác. Không đọc sẵn kết quả hoặc buộc HS dùng một cách tính khi chỉ cần vận dụng. Khi sai, phản hồi theo lỗi, cho HS tự sửa; khi đúng, giữ kết quả đủ để quan sát. Tham chiếu: TN08 – Phương pháp hình thành biểu tượng toán học sơ đẳng cho trẻ em (Thành Nhân, 2021), tr. 15–16, 22, 49, 55–56, 82, 84–85.
+Thao tác và kiểm tra: Chấm kết quả cuối, không chấm thứ tự kéo nếu không có ý nghĩa Toán học; cho HS sửa trước khi xác nhận. Vùng nhận đủ rộng; không tự đếm, tự điền hoặc làm lộ đáp án khi số lượng là điều HS cần tự xác định.
+2. Màn mở đầu – Khám phá Lễ hội Hoa Ban và chọn nơi chơi
+Bối cảnh và bố trí: Toàn cảnh lễ hội mùa xuân, núi đồi, nhà sàn, hoa ban; dọc lối đi có ba khu vực HS sẽ tham gia: gian hàng khăn piêu (thổ cẩm), gian hàng ẩm thực dân tộc Thái và sân tung còn. Ba khu vực cùng xuất hiện trên một màn hình ngang, tách biệt, có hình ảnh nhận biết đặc trưng (khăn piêu, các ống cơm lam, cột và vòng tung còn). Xương đứng ở tiền cảnh, không che khu vực cần chạm. Tận dụng hình toàn cảnh hiện có; xác định vùng chạm theo chính bố cục của hình.
+Tư liệu văn hóa (dành cho nhóm nội dung, không đọc cho HS): Cổng thông tin Lễ hội Hoa Ban của Sở Văn hóa, Thể thao và Du lịch tỉnh Điện Biên; bài viết Đẩy mạnh tuyên truyền các hoạt động Lễ hội Hoa Ban. Ba khu vực là cách tổ chức trải nghiệm trong ứng dụng, không phải sơ đồ chính thức của lễ hội.
+Nhịp 1 – Giới thiệu bối cảnh lễ hội
+Màn hình (Tự động): Hiển thị toàn cảnh lễ hội, Xương xuất hiện ở phía trước, phát nhạc nền nhẹ. Khi Xương nhắc đến những bông hoa trắng, làm sáng nhẹ các cành hoa ban trên hình. Giữ nguyên góc nhìn toàn cảnh trong suốt phần giới thiệu; chưa zoom hoặc chuyển vào khu vực nào.
+  
+
+Hình 1. Toàn cảnh lễ hội Hoa Ban, đồng thời là màn chọn ba khu vực trải nghiệm. Vùng chạm tương ứng gian hàng khăn piêu, gian hàng ẩm thực dân tộc Thái và sân tung còn.
+Giọng nói (Xương): “Chào bạn! Bạn nhìn những bông hoa trắng kia kìa! Đó là hoa ban đấy!”
+Màn hình (Tự động): Giữ hình ảnh hoa ban nổi bật nhẹ khi Xương kể về mùa xuân và lễ hội. Không đổi góc nhìn.
+Giọng nói (Xương): “Mỗi mùa xuân, hoa ban lại nở trắng núi đồi quê mình. Mọi người cùng đến Lễ hội Hoa Ban để ngắm hoa, ca hát và vui chơi.”
+Màn hình (Tự động): Bỏ hiệu ứng ở hoa ban, giữ toàn cảnh lễ hội và ba khu vực trải nghiệm.
+Giọng nói (Xương): “Ở lễ hội có nhiều điều thú vị lắm. Bạn đi chơi hội cùng mình nhé!”
+Nhịp 2 – Giới thiệu lần lượt các gian hàng/khu vực
+Màn hình (Tự động): Giữ nguyên toàn cảnh. Xương giới thiệu mỗi khu vực có gì và mọi người đến đó để làm gì, chưa giao nhiệm vụ Toán học. Khi Xương giới thiệu khu vực nào, làm sáng nhẹ khu vực đó; bỏ hiệu ứng khi chuyển sang khu vực tiếp theo. Không zoom, không diễn hoạt đi bộ và không tự vào khu vực trong lúc giới thiệu. Phát từng lời thoại theo đúng thứ tự hình ảnh, không chồng âm thanh. Chỉ giao nhiệm vụ cụ thể khi HS đã chạm chọn và vào khu vực.
+Màn hình (Tự động): Làm sáng gian hàng khăn piêu; giữ những chiếc khăn nhiều màu sắc dễ nhận ra trên hình toàn cảnh.
+Giọng nói (Xương): “Đây là gian hàng khăn piêu của dân tộc mình. Mọi người thường ghé vào xem những chiếc khăn có hoa văn đẹp.”
+Màn hình (Tự động): Tắt hiệu ứng ở gian hàng khăn piêu, làm sáng gian hàng ẩm thực dân tộc Thái.
+Giọng nói (Xương): “Đi hội còn có nhiều món ngon nữa đấy! Mọi người ghé gian hàng này để xem và thưởng thức các món ăn truyền thống của dân tộc mình, như cơm lam.”
+Màn hình (Tự động): Tắt hiệu ứng ở gian hàng ẩm thực dân tộc Thái, làm sáng sân tung còn; giữ rõ cột và vòng còn trên cao.
+Giọng nói (Xương): “Còn ở sân hội kia có trò tung còn. Người chơi sẽ tung quả còn qua chiếc vòng trên cao.”
+Nhịp 3 – HS chọn khu vực muốn trải nghiệm
+Màn hình (Tự động): Khi giới thiệu xong, cả ba khu vực đều hiện rõ, có dấu hiệu chạm nhẹ và vùng chạm rộng bao quanh khu vực tương ứng. Không mặc định chọn một khu vực; không tự động chạy tiếp.
+Giọng nói (Xương): “Bạn muốn đến đâu trước? Chạm vào nơi bạn muốn đến nhé!”
+Màn hình (Chờ thao tác): HS chạm trực tiếp vào gian hàng khăn piêu, gian hàng ẩm thực dân tộc Thái hoặc sân tung còn trên hình toàn cảnh. HS được chọn bất kỳ thứ tự nào.
+Màn hình (Tự động sau khi HS chạm): Zoom ngắn vào đúng vị trí được chọn, chuyển liền mạch sang background cận cảnh tương ứng. Khi chuyển xong, phát lời dẫn và bắt đầu nhiệm vụ của khu vực đó. Không tiếp tục phát lời giới thiệu cũ. Khóa thao tác chọn trong thời gian chuyển cảnh để tránh chuyển hai lần. Hiệu ứng zoom ngắn, mượt, không biến dạng hình; có thể chuyển background ở cuối hiệu ứng để khớp cận cảnh.
+Quy ước điều hướng chung – Quay lại toàn cảnh và chọn nơi tiếp theo
+Quy ước này chỉ áp dụng sau khi HS hoàn thành một khu vực, không phải nhịp tự động chạy ngay sau Nhịp 3. Dùng chung cho cả ba khu vực.
+Bước 1 – Hoàn thành khu vực
+Màn hình (Tự động): Khi HS hoàn thành đúng toàn bộ nhiệm vụ của khu vực, lưu trạng thái hoàn thành riêng của khu vực đó. Giữ nguyên kết quả để HS quan sát; phát phản hồi đúng và lời kết thúc tại chỗ. Không tự zoom ra, không tự mở hoạt động tiếp theo.
+Quy ước nhắc lại mục tiêu sau mỗi nhịp
+Giọng nói nhắc lại mục tiêu: Sau khi HS hoàn thành đúng nhịp và thấy kết quả công việc, Xương bắt buộc gọi rõ tên bài học tương ứng với mục tiêu vừa vận dụng theo đúng mục lục Thành Nhân (đọc chữ số thành lời khi phát voice), rồi liên hệ ngắn với công việc hoặc kết quả thực tế của nhịp. Giữ nguyên màn hình kết quả; không có khung gợi nhớ, không thêm hình minh họa, hiệu ứng làm sáng theo từng từ, phép tính mới hay câu hỏi kiểm tra. Dùng cấu trúc chung: “Bạn vừa vận dụng kiến thức về [tên bài học] để [việc vừa làm].” Có thể điều chỉnh ngữ pháp cho tự nhiên nhưng không rút gọn mất tên bài; ví dụ không thay “Nhiều hơn, ít hơn, bằng nhau” bằng “so sánh số lượng”. Không giảng lại lý thuyết, chỉ kể thao tác hoặc chỉ đọc đáp số. Không suy diễn HS đã dùng chiến lược tính nhẩm chỉ từ đáp án đúng.
+Màn hình (Tự động): Chờ voice nhắc mục tiêu kết thúc rồi chuyển nhịp, giữ đúng đồ vật và kết quả cần dùng. Nếu là nhịp cuối của khu vực, ghi nhận hoàn thành và phát lời mời đi tiếp hoặc về lễ hội. Dùng cơ chế nghe lại hiện có; không phát chồng, không reset, không chạy lại nhiệm vụ.
+Giọng nói chuyển tiếp (Xương, sau khi hoàn thành nhịp cuối và nghe nhắc mục tiêu, nếu còn khu vực chưa chơi): “Chúng mình cùng đi khám phá tiếp nhé!”
+Màn hình (Chờ thao tác): Hiện nút “Đi chơi tiếp” kèm biểu tượng mũi tên hoặc toàn cảnh ở vị trí dễ chạm, không che kết quả. Chỉ hiện nút sau khi nhịp cuối, diễn hoạt kết quả, voice nhắc mục tiêu và lời mời đã kết thúc. Nếu đây là khu vực cuối cùng, phát lời thoại: “Chúng mình về xem lại lễ hội nhé!”, rồi hiện nút “Về lễ hội” thay cho “Đi chơi tiếp”.
+Bước 2 – HS chủ động quay lại toàn cảnh
+Màn hình (Tự động sau khi HS chạm): Zoom ra ngắn từ khu vực vừa chơi về đúng hình toàn cảnh ban đầu, giữ nguyên vị trí ba khu vực. Giữ các dấu tích xanh đã có và cập nhật dấu tích mới; không chỉ dùng màu sắc để thể hiện trạng thái. Các khu vực chưa hoàn thành sáng nhẹ như nhau, có thể chạm chọn. Khu vực đã hoàn thành vẫn hiển thị nhưng không mở lại nhiệm vụ. Không ghi đè tiến độ, không phát lại lời giới thiệu, không tự mở khu vực khác.
+Minh họa trạng thái toàn cảnh (ví dụ theo thứ tự khăn piêu → ẩm thực dân tộc Thái → tung còn; không bắt buộc HS chơi theo thứ tự này):
+  
+
+Hình 1a. Sau khi hoàn thành gian hàng khăn piêu: dấu tích tại gian hàng khăn piêu; gian hàng ẩm thực dân tộc Thái và sân tung còn sáng nhẹ, có thể chạm chọn.
+  
+
+Hình 1b. Sau khi hoàn thành gian hàng khăn piêu và gian hàng ẩm thực dân tộc Thái: giữ hai dấu tích; sân tung còn sáng nhẹ và chờ HS chạm chọn.
+Bước 3 – Chọn nơi tiếp theo hoặc kết thúc
+Giọng nói (Xương): “Chúng mình đi đâu tiếp theo nhỉ? Bạn chọn nơi bạn muốn đến nhé!”
+Màn hình (Chờ thao tác): HS chạm một khu vực chưa hoàn thành. Sau thao tác chạm, zoom vào khu vực đó như Nhịp 3. Lặp lại quy trình cho đến khi hoàn thành cả ba khu vực. Kể cả khi chỉ còn một nơi, vẫn chờ HS chạm chọn.
+Khi HS hoàn thành khu vực cuối cùng và chạm “Về lễ hội”, zoom ra toàn cảnh có đủ ba dấu tích. Không phát lời mời chọn nơi tiếp theo; phát lời chào cuối bài theo mục Kết thúc bài vận dụng.
+3. Các màn trải nghiệm
+Màn 1. Cùng Xương treo khăn piêu
+Mục tiêu: Bài 1 – So sánh số lượng bằng tương ứng 1–1; Bài 2 – Đếm, nhận biết số lượng và chọn chữ số tương ứng trong phạm vi 10.
+Bối cảnh và bố trí: Gian hàng thổ cẩm tại lễ hội. Xương bên phải, bàn gỗ ở tiền cảnh, mặt bàn nhìn chếch; phía sau có chỗ đặt ba khung tre trưng bày. Mỗi khung có thanh tre ngang để vắt khăn và các thanh tre đứng chia thành các ô có cùng độ rộng. Không dùng móc treo. Background, Xương và bàn giữ nguyên; không thêm nhân vật phụ.
+Màn hình (Tự động): Trên bàn xuất hiện một nhóm khăn piêu có hoa văn khác nhau. Mỗi lượt chọn n = 4 hoặc 6, giữ nguyên n trong cả hai nhịp. Không hiện số lượng hoặc khung tre trước khi HS xác định số khăn.
+Giọng nói dẫn vào tình huống (Xương): “Đến gian hàng khăn piêu rồi! Bạn nhìn những hoa văn trên khăn kìa!”
+Nhịp 1 – Đếm khăn chuẩn bị trưng bày
+Mục tiêu thực tế: Biết có bao nhiêu chiếc khăn để chuẩn bị khung treo phù hợp.
+Mục tiêu Toán học: Bài 2. Đếm đúng từng chiếc khăn và chọn chữ số biểu thị số lượng của cả nhóm trong phạm vi 10.
+Giọng nói giao nhiệm vụ (Xương): “Mình muốn treo hết những chiếc khăn này. Bạn đếm xem có bao nhiêu chiếc khăn rồi chọn số đúng nhé!”
+Màn hình (Chờ thao tác): Giữ n khăn trên bàn, tách rõ từng chiếc. Hiện ba số n − 1, n, n + 1 theo thứ tự đảo ngẫu nhiên. HS chạm số phù hợp; không tự đếm, không đọc trước n hoặc gợi riêng đáp án.
+Khi sai: “Bạn đếm lại từng chiếc khăn nhé!” Giữ nguyên khăn và cho chọn lại; nếu cần, hướng chú ý từ trái sang phải nhưng không đọc hộ kết quả.
+Khi đúng: HS chọn n. Lưu n và giữ nguyên chính nhóm khăn cho Nhịp 2.
+Giọng nói nhắc lại mục tiêu (Xương): “Bạn vừa vận dụng kiến thức về các số đến mười để đếm và xác định số lượng khăn đấy!”
+Màn hình (Tự động chuyển nhịp): Sau voice, ẩn các số lựa chọn, giữ nguyên nhóm khăn trên bàn; Xương chuẩn bị các khung để chọn.
+Nhịp 2 – Chọn khung và treo khăn piêu
+Mục tiêu thực tế: Chọn khung tre vừa đủ chỗ để treo hết số khăn đã đếm, không thừa ô hoặc thiếu chỗ.
+Mục tiêu Toán học: Bài 1. So sánh số lượng ô và khăn qua tương ứng 1–1; chọn khung có số ô bằng số khăn. Các trường hợp ít hơn và nhiều hơn được thể hiện khi quan sát khung không phù hợp, không bắt HS chọn sai để kiểm tra.
+Giọng nói dẫn dắt (Xương): “Bạn giúp mình treo khăn lên để mọi người nhìn rõ hoa văn nhé!”
+Màn hình (Tự động): Hiển thị ba khung tre lần lượt có n − 1, n + 1 và n ô, mỗi ô cùng độ rộng; vị trí khung được đảo nếu cần. Không ghi số ô. Với n = 4, dùng các khung 3, 5, 4 ô như Hình 2; với n = 6, dùng các khung 5, 7, 6 ô. Khung dài ngắn theo số ô, không có móc; bố trí đủ rộng.
+  
+
+Hình 2. Minh họa lượt có n = 4: bốn khăn và ba khung 3, 5, 4 ô. Lượt n = 6 dùng cùng bố cục, thay số lượng theo dữ kiện.
+Giọng nói giao nhiệm vụ (Xương): “Mỗi ô treo một chiếc khăn. Bạn chọn khung có số ô bằng số khăn nhé!”
+Màn hình (Chờ thao tác): Khi nói “mỗi ô”, làm nổi bật nhẹ các ô của cả ba khung, không gợi ý riêng khung đúng. HS chạm chọn một khung; hai khung còn lại mờ nhẹ nhưng vẫn có thể chọn lại.
+Giọng nói (Xương, sau khi HS chọn khung): “Bạn kéo từng chiếc khăn lên khung nhé!”
+Màn hình (Chờ thao tác): HS kéo từng khăn từ bàn vào một ô; khăn vắt qua thanh tre ngang, rủ xuống để lộ hoa văn. Mỗi ô chỉ nhận một khăn. HS có thể lấy khăn xuống hoặc đổi khung; khi đổi khung, khăn trở về bàn. HS chạm “Treo khăn xong” để kiểm tra kết quả.
+Khi sai:
+Chưa treo hết: Nếu khung còn ô trống và khăn vẫn nằm trên bàn, nhắc: “Vẫn còn khăn trên bàn. Bạn treo tiếp nhé!”
+Khung ít hơn n ô: Nếu các ô đã đầy mà vẫn còn khăn: “Vẫn còn khăn chưa được treo. Số ô ít hơn số khăn. Bạn thử chọn lại nhé!”
+Khung nhiều hơn n ô: Nếu đã treo hết khăn mà còn ô trống: “Khăn đã treo hết nhưng vẫn còn ô chưa có khăn. Số ô nhiều hơn số khăn. Bạn thử chọn lại nhé!”
+Màn hình (Chờ thao tác): Cho HS quan sát trạng thái và đổi khung; không chọn khung hộ HS.
+Khi đúng: Cả n khăn được vắt trên thanh tre của khung n ô, mỗi ô một khăn; không còn khăn trên bàn hoặc ô trống.
+Màn hình (Tự động sau khi hoàn thành): Giữ khung hoàn thành để HS quan sát, ẩn hai khung còn lại.
+Giọng nói nhắc lại mục tiêu (Xương): “Bạn vừa vận dụng kiến thức về nhiều hơn, ít hơn, bằng nhau để chọn khung có số ô bằng số khăn đấy!”
+Hoàn thành khu vực khăn piêu
+Màn hình (Tự động): Giữ kết quả treo khăn. Sau voice nhắc mục tiêu của Nhịp 2, ghi nhận khu vực hoàn thành và áp dụng Quy ước điều hướng chung ở mục 2.
+Màn 2. Cùng Xương khám phá ẩm thực dân tộc Thái
+Mục tiêu: Bài 3 – Số 0; Bài 4 – So sánh và xếp thứ tự số đến 10; Bài 6 – Phép cộng đến 10 theo tình huống gộp; Bài 5 – Tách và gộp số. Không gán thêm mục tiêu đếm số, so sánh số lượng bằng tương ứng 1–1 hoặc phép trừ cho khu vực này.
+Bối cảnh và bố trí: Gian hàng ẩm thực dân tộc Thái tại Lễ hội Hoa Ban hiện nay, tập trung riêng vào cơm lam. Xương bên phải, bàn gỗ rộng ở tiền cảnh, góc nhìn chếch từ trên xuống. Nền gian hàng gọn, chỉ giữ khung sạp, biển tên và dấu hiệu văn hóa tối thiểu; không bày cá nướng, xôi ngũ sắc, nộm hoa ban hoặc các món ăn, dụng cụ trang trí không liên quan. Chỉ hiển thị các vật cần cho nhịp đang thực hiện. Ban đầu có năm giỏ tre cùng kiểu, cùng kích thước, đóng nắp; các ống cơm lam đã chín và để nguội nằm trong giỏ. Bốn nhịp dùng cùng background. Không yêu cầu Xương nướng, chẻ ống tre hay thao tác với dao, lửa; không thêm người bán hàng hoặc nhiệm vụ mua bán.
+Giọng nói dẫn vào tình huống (Xương): “Đến gian hàng ẩm thực rồi! Hôm nay mình muốn thưởng thức cơm lam.”
+Nhịp 1 – Chọn giỏ đựng cơm lam
+Mục tiêu thực tế: Tìm một giỏ chưa có cơm lam để đựng cơm lam; dựa vào nhãn số mà không cần mở từng giỏ.
+Mục tiêu Toán học: Bài 3. Vận dụng ý nghĩa số 0 biểu thị nhóm không có đối tượng; HS đọc thông tin trên thẻ số để chọn giỏ 0 trước khi thấy bên trong, sau đó quan sát giỏ được mở để kiểm chứng.
+Màn hình (Tự động): Trên bàn có đúng năm giỏ tre cùng kiểu, cùng kích thước, đều đóng nắp kín, không nhìn thấy ống cơm lam. Mỗi giỏ gắn thẻ số ở mép trước ghi đúng số ống bên trong. Lượt minh họa từ trái sang phải: 6, 0, 2, 8, 3. Giỏ 0 chưa có ống, bốn giỏ chứa đúng 6, 2, 8, 3 ống. Có thể đảo vị trí ban đầu nhưng giữ bộ số này; không để hình dạng, độ cao nắp, kích thước hoặc hiệu ứng làm lộ giỏ 0.
+  
+
+Hình 3. Năm giỏ cùng kích thước đóng nắp, thẻ số lượng lần lượt 6, 0, 2, 8, 3; không nhìn thấy số ống cơm lam bên trong.
+Giọng nói dẫn dắt (Xương): “Số ghi trước mỗi giỏ cho biết trong giỏ có bao nhiêu ống cơm lam.”
+Giọng nói giao nhiệm vụ (Xương): “Mình muốn chuẩn bị một giỏ để đựng cơm lam. Bạn tìm chiếc giỏ chưa có cơm lam nhé!”
+Màn hình (Chờ thao tác): HS chạm chọn một trong năm giỏ đang đóng nắp. Chỉ mở giỏ sau khi HS đã chọn; chưa cho kéo giỏ hoặc ống cơm lam.
+Khi sai: Xương mở nắp đúng giỏ vừa được chạm, hiện đúng số ống bên trong để HS kiểm chứng. “Giỏ này vẫn có cơm lam. Bạn thử tìm chiếc giỏ chưa có cơm lam nhé!” Sau phản hồi, Xương đóng lại nắp; giữ nguyên năm giỏ, thẻ số và vị trí, cho HS chọn lại.
+Khi đúng: HS chọn giỏ mang thẻ số 0. Xương mở nắp để HS thấy giỏ không có ống nào; giữ bốn giỏ còn lại đóng nắp. Ghi nhận lựa chọn trước khi mở nắp, không chấm chỉ dựa trên quan sát giỏ trống.
+Giọng nói nhắc lại mục tiêu (Xương): “Bạn vừa vận dụng kiến thức về số không để chọn giỏ chưa có cơm lam.”
+Màn hình (Tự động chuyển nhịp): Chờ voice kết thúc. Xương đặt chính giỏ 0 đã mở ở phía trước bàn, nhấc nắp và đặt phẳng trên mặt bàn bên cạnh giỏ; tháo thẻ 0 để dùng làm giỏ đựng. Bốn giỏ còn lại luôn đóng nắp, giữ nguyên thẻ số, ID, số ống và vị trí tương đối ban đầu; xếp thành một hàng chưa theo thứ tự số.
+Nhịp 2 – Sắp xếp các phần cơm lam
+Mục tiêu thực tế: Sắp xếp bốn phần cơm lam đang đựng trong giỏ đóng nắp theo số lượng từ ít đến nhiều, để dễ tìm và lấy hai phần ít ống nhất khi gom cơm lam.
+Mục tiêu Toán học: Bài 4. So sánh và xếp thứ tự bốn số khác nhau trong phạm vi 10 từ bé đến lớn. HS dựa vào các số ghi trên bốn giỏ đóng nắp, không nhìn thấy số ống bên trong; trực tiếp tạo thứ tự 2, 3, 6, 8. Không chỉ chọn giỏ ít nhất, kéo thẻ số rời hoặc xếp theo kích thước. Chưa đánh giá riêng dấu so sánh và thứ tự giảm.
+Màn hình (Tự động): Bốn giỏ cơm lam cùng kích thước vẫn đóng nắp, chưa theo thứ tự số; chỉ thẻ 6, 2, 8, 3 nhìn rõ ở lượt minh họa. Giỏ 0 đã mở đặt riêng phía trước, nắp nằm phẳng trên mặt bàn cạnh giỏ. Vùng đặt bốn giỏ thành một hàng ngang trên mặt bàn, không ghi số sẵn, không có kệ hoặc gợi ý vị trí đúng. Không mở nắp để đếm lại.
+  
+
+Hình 3a. Bốn giỏ có cơm lam vẫn đóng nắp, thẻ số 6, 2, 8, 3 chưa sắp xếp; giỏ đựng mở nắp nằm riêng, nắp đặt trên mặt bàn.
+Giọng nói giao nhiệm vụ (Xương): “Các giỏ có số ống cơm lam khác nhau. Bạn nhìn các số trên giỏ rồi xếp từ bé đến lớn, từ trái sang phải, để mình dễ chọn hai phần ít ống nhất nhé!”
+Màn hình (Chờ thao tác): HS kéo trực tiếp từng giỏ đóng nắp để đổi vị trí trên hàng; cả giỏ, nắp, ống cơm lam bên trong và thẻ số đi cùng nhau. Cho đổi chỗ và sửa trước khi xác nhận. Giỏ đựng đặt riêng không tham gia. Không mở nắp, không tự xếp, không khóa vị trí đúng. HS chạm “Xếp xong”.
+Khi sai: “Bạn nhìn các số trên giỏ rồi xếp lại từ bé đến lớn nhé!” Giữ nguyên các giỏ để HS tự đổi vị trí; không chỉ sẵn thứ tự đúng.
+Khi đúng: Cả bốn giỏ vẫn đóng nắp, nằm thành một hàng có số tăng dần từ trái sang phải 2 → 3 → 6 → 8; số ống trong từng giỏ không đổi. Lưu thứ tự bốn ID giỏ; chấm bố trí cuối cùng, không chấm thứ tự từng lần kéo.
+  
+
+Hình 3b. Bốn giỏ vẫn đóng nắp, đã được HS xếp theo số 2, 3, 6, 8; giỏ đựng chưa có cơm lam, nắp nằm trên mặt bàn.
+Giọng nói nhắc lại mục tiêu (Xương): “Bạn vừa vận dụng kiến thức về so sánh và xếp thứ tự số đến mười để xếp các phần cơm lam theo các số từ bé đến lớn.”
+Màn hình (Tự động chuyển nhịp): Sau voice, Xương cất hai giỏ 6 và 8 vẫn đóng nắp cùng nắp của giỏ đựng ra ngoài vùng nhìn và vùng thao tác; lưu ID, số lượng và thứ tự đã xếp, không làm mất 14 ống. Đưa chính hai giỏ đầu hàng (2 và 3) về vùng thao tác, nhấc từng nắp, đặt xuống mặt bàn rồi cất nắp ra ngoài vùng nhìn. Giữ đúng giỏ 0 đã mở làm đích. Hai nhóm cơm lam nằm trên đáy lòng giỏ, không vẽ trên thành ngoài hoặc lơ lửng. Giữ background và góc nhìn, chỉ bố trí ba giỏ.
+Nhịp 3 – Gom hai phần cơm lam vào giỏ
+Mục tiêu thực tế: Biết tổng số ống ở hai phần ít ống nhất và gom chúng vào chiếc giỏ đã chuẩn bị để sau đó chia phần ăn và phần mang về.
+Mục tiêu Toán học: Bài 6. Vận dụng phép cộng theo ý nghĩa gộp hai nhóm đồ vật: 2 + 3 = 5; xác định tổng số ống và trực tiếp gộp hai nhóm cơm lam.
+Màn hình (Tự động): Chỉ hiển thị Xương, bàn, hai giỏ nguồn mở nắp (2 và 3 ống) và giỏ đựng đang trống. Đặt hai nhóm nguồn tách biệt phía trên, giỏ đựng phía trước ở giữa; từng ống nhìn rõ, không chồng che nhau. Hai giỏ 6 và 8 đã được cất ngoài khung nhìn, vẫn bảo toàn trạng thái. Không còn món ăn hoặc nhóm số lượng khác trên màn hình.
+  
+
+Hình 4. Hai nhóm nguồn mở nắp gồm 2 và 3 ống, giỏ đựng chưa có cơm lam; ba lựa chọn số 4, 5, 6 xuất hiện ở bước hỏi tổng.
+Giọng nói dẫn dắt (Xương): “Cơm lam là cơm được nấu trong ống tre đấy! Mình muốn gom hai phần cơm lam này vào giỏ để chia phần ăn và phần mang về.”
+Giọng nói – Câu hỏi Toán học (Xương): “Giỏ này có hai ống cơm lam, giỏ kia có ba ống. Cả hai giỏ có tất cả bao nhiêu ống cơm lam? Bạn chọn số đúng nhé!”
+Màn hình (Chờ thao tác): Hiện ba số 4, 5, 6 theo thứ tự đảo. Chỉ mở thao tác chọn số; chưa cho kéo ống, không hiện phép tính hay chia ô theo đáp án. Giữ hai nhóm nguồn và giỏ đựng trống để thấy quan hệ gộp.
+Khi sai: “Bạn xem lại cả hai phần cơm lam nhé!” Giữ dữ kiện cho HS chọn lại.
+Khi đúng bước 1: HS chọn số 5. Ẩn ba lựa chọn, giữ nguyên hai nhóm nguồn và giỏ đựng. Không cần diễn hoạt lót lá, đếm lại hoặc chuẩn bị vật chứa mới. Sau khi màn hình ổn định mới phát lời giao việc.
+Giọng nói – Giao nhiệm vụ (Xương): “Bạn giúp mình gom hết cơm lam ở hai giỏ này vào giỏ đựng nhé!”
+Màn hình (Chờ thao tác): HS kéo từng ống từ hai giỏ nguồn vào giỏ đựng. Mỗi ống thực sự rời giỏ nguồn, không nhân đôi; thẻ số nguồn cập nhật đúng lượng còn lại. Cho kéo trả đúng giỏ nguồn của từng ống và sửa; không có ô đích hoặc giới hạn sức chứa làm lộ tổng. HS chạm “Gom xong”.
+Khi sai: Nếu còn ống ở một trong hai giỏ nguồn, nhắc “Bạn gom hết cơm lam ở cả hai giỏ này nhé!” Giữ trạng thái để tự sửa.
+Khi đúng: Hai giỏ nguồn không còn ống, thẻ số đều là 0; giỏ đựng chứa đúng năm ống đã được HS chuyển từ hai nhóm nguồn. Giữ trạng thái này để thấy rõ hai nhóm được gộp thành một nhóm. Ghi nhận cả đáp án tổng và thao tác gộp; 14 ống trong hai giỏ cất riêng vẫn được lưu.
+  
+
+Hình 5. Hai giỏ nguồn đã hết cơm lam (thẻ số 0); một giỏ đựng chứa năm ống. Không hiện hai giỏ 6 và 8.
+Giọng nói nhắc lại mục tiêu (Xương): “Bạn vừa vận dụng kiến thức về phép cộng đến mười để tính tổng số ống cơm lam ở hai giỏ và gom chúng lại.”
+Màn hình (Tự động chuyển nhịp): Sau voice, Xương đưa hai giỏ nguồn đã hết cơm lam và thẻ 0 ra ngoài vùng nhìn, lưu trạng thái. Giữ chính giỏ đựng năm ống ở giữa bàn; không hiện lại giỏ 6, 8 hoặc bất kỳ nhóm khác.
+Nhịp 4 – Chuẩn bị phần ăn và phần mang về
+Mục tiêu thực tế: Chia toàn bộ năm ống cơm lam thành hai phần riêng biệt: một ống trên đĩa để thưởng thức và bốn ống trong túi để mang về.
+Mục tiêu Toán học: Bài 5. Vận dụng cấu tạo số: tách một nhóm năm ống thành hai nhóm một và bốn; HS trực tiếp chuyển toàn bộ năm ống từ nhóm ban đầu vào hai vật chứa riêng, nhận biết năm gồm một và bốn. Không biến nhiệm vụ thành lấy bớt một ống rồi tìm số còn lại bằng phép trừ; không yêu cầu lập phép tính.
+Màn hình (Tự động): Giữ Xương, background, bàn và chính giỏ đựng năm ống ở giữa, nhìn rõ từng ống. Xương đặt một đĩa trống bên trái và một túi đựng thực phẩm đang mở, chưa có cơm lam bên phải. Hai vật chứa là hai đích riêng; không hiện số đáp án, ô chứa định sẵn, giỏ đã cất hoặc món ăn khác.
+  
+
+Hình 6. Một toàn thể năm ống trong giỏ nguồn; hai vật chứa chưa có cơm lam là đĩa và túi mang về.
+Giọng nói giao nhiệm vụ (Xương): “Mình muốn chia cơm lam thành hai phần. Bạn đặt một ống ra đĩa để ăn và cất bốn ống vào túi để mang về nhé!”
+Màn hình (Chờ thao tác): HS kéo từng ống từ giỏ nguồn sang đĩa hoặc túi; có thể chuyển qua lại giữa hai đích và kéo trả về giỏ nguồn. Mỗi ống chỉ tồn tại ở một vị trí. Hai vật chứa cho phép đặt thừa hoặc thiếu rồi sửa, không có ô hoặc sức chứa định sẵn theo đáp án. HS chạm “Chia xong”.
+Khi sai: Nếu giỏ nguồn còn ống: “Vẫn còn cơm lam trong giỏ. Bạn chia hết vào đĩa và túi nhé!” Nếu đã chuyển hết nhưng phân chia chưa đúng: “Bạn xem đĩa đã có một ống và túi đã có bốn ống chưa nhé!” Giữ nguyên trạng thái để HS tự sửa.
+Khi đúng: Giỏ nguồn không còn ống, đĩa có đúng 1 ống, túi có đúng 4 ống; cả năm ID đã gom ở Nhịp 3 được bảo toàn. Giữ hai nhóm tách biệt và giỏ nguồn trống để thấy một toàn thể được chia thành hai phần, không yêu cầu hỏi thêm số còn lại.
+Giọng nói nhắc lại mục tiêu (Xương): “Bạn vừa vận dụng kiến thức về tách và gộp số để chia năm ống cơm lam thành hai phần: một ống và bốn ống.”
+Màn hình (Tự động sau khi hoàn thành): Giữ giỏ nguồn trống, đĩa một ống và túi mở có bốn ống để HS quan sát; sau voice nhắc mục tiêu, Xương đóng túi để chuẩn bị mang về. Không mô phỏng chẻ ống hoặc ăn khi chưa chuẩn bị an toàn.
+  
+
+Hình 7. Giỏ nguồn đã hết cơm lam; một ống nằm trên đĩa, bốn ống nằm trong túi đang mở trước diễn hoạt đóng túi.
+Giọng nói xác nhận (Xương): “Cơm lam đã được chia xong rồi! Mình có một phần để ăn và một phần mang về.”
+Hoàn thành khu vực ẩm thực dân tộc Thái
+Màn hình (Tự động): Giữ đĩa một ống và túi mang về chứa bốn ống đã đóng; giỏ nguồn trống có thể đặt gọn sang một bên. Các giỏ đã cất không xuất hiện lại. Ghi nhận hoàn thành và áp dụng Quy ước điều hướng chung ở mục 2. Không gợi nhớ lại cả khu vực.
+Màn 3. Cùng Xương chơi tung còn
+Mục tiêu: Bài 7 – Phép trừ đến 10 theo ý nghĩa bớt đi; Bài 8 – Bảng cộng và bảng trừ (vận dụng cộng, trừ trong phạm vi 10; không bắt buộc cách tính).
+Bối cảnh và bố trí: Sân tung còn có một cột tre, vòng còn và một vạch mức ném cố định trên mặt đất, cách xa cột còn. Xương đứng sau vạch về phía người tung, hướng về cột. Chín quả còn không ghi số đặt trên mặt đất sau vạch, cùng phía Xương đứng, trong tầm nhặt; giỏ tre chưa có quả đặt trên mặt đất cạnh Xương, nắp đã mở và đặt phẳng bên cạnh, không lơ lửng. Không khoanh vòng tròn, kẻ ô, tạo thêm vạch hoặc thẻ số. Phân biệt nhóm chờ tung, nhóm cất và quả đã tung bằng vị trí và trạng thái thực. Giỏ dùng để cất phần chưa cần chơi và thu nhặt khi chơi xong. Giữ cùng không gian sân, cột và vạch; camera chỉ dịch sang phía bên kia khi tìm quả rơi ngoài khung nhìn.
+Màn hình (Tự động): Hiện Xương đứng sau vạch mức ném, cột/vòng ở xa vạch, đúng chín quả nằm trên mặt đất cùng phía Xương và giỏ mở chưa có quả. Nắp giỏ đặt phẳng trên mặt đất bên cạnh, đáy giỏ và chân Xương tiếp xúc mặt đất. Các quả tách rõ, không có ô hoặc vòng phân nhóm. Chưa tung quả nào.
+  
+
+Hình 8. Chín quả còn trên mặt đất sau vạch mức ném, giỏ mở chưa có quả; nắp đặt phẳng trên đất bên cạnh. Chưa có quả nào được tung.
+Giọng nói dẫn vào tình huống (Xương): “Đến sân tung còn rồi! Mình mang theo chín quả còn. Khi chơi, mình tung quả còn qua chiếc vòng trên cao.”
+Nhịp 1 – Chuẩn bị quả còn để chơi
+Mục tiêu thực tế: Cất ba trong chín quả còn vào giỏ để dành, xác định số quả còn lại trên mặt đất để Xương tung trong lượt chơi.
+Mục tiêu Toán học: Bài 7. Vận dụng phép trừ theo ý nghĩa bớt đi: nhóm chín quả trên mặt đất giảm đi ba quả khi HS trực tiếp cất ba quả vào giỏ, còn sáu quả để tung (9 − 3 = 6). HS xác định số quả còn lại của chính nhóm vừa được bớt, chọn số 6 rồi Xương tự động tung sáu quả đó. Không lấy số quả đã tung hay số lượt chơi khác làm dữ kiện trùng lặp; không yêu cầu viết phép tính hoặc một cách tính cụ thể.
+Giọng nói giao nhiệm vụ (Xương): “Mình mang chín quả còn. Mình muốn cất ba quả vào giỏ để dành. Bạn cất ba quả vào giỏ nhé!”
+Màn hình (Chờ thao tác): HS kéo từng quả từ nhóm chín quả trên mặt đất sau vạch vào giỏ mở. Mỗi quả thực sự rời nhóm nguồn, nằm trong lòng giỏ và được thành giỏ che đúng lớp; cho kéo trả lại mặt đất để sửa. Nắp nằm phẳng cạnh giỏ; không tạo ba ô nhận hoặc giới hạn giỏ ở ba quả. HS chạm “Cất xong” để xác nhận. Chưa tung quả.
+Khi sai: Nếu trong giỏ có ít hơn ba quả: “Mình muốn cất ba quả. Bạn cất thêm quả vào giỏ nhé!” Nếu nhiều hơn ba quả: “Trong giỏ có nhiều hơn ba quả rồi. Bạn lấy bớt quả ra nhé!” Giữ trạng thái để HS tự sửa.
+Khi đúng bước 1: Giỏ chứa đúng ba quả, trên mặt đất sau vạch còn đúng sáu quả; tổng chín ID không đổi, chưa có quả nào được tung. Giữ kết quả để HS quan sát sự giảm của chính nhóm quả ban đầu.
+  
+
+Hình 9. HS đã cất ba quả vào lòng giỏ; sáu quả còn lại trên mặt đất sau vạch, nắp giỏ vẫn đặt phẳng bên cạnh. Đây là trạng thái trước khi xác định số quả còn lại.
+Giọng nói – Câu hỏi Toán học (Xương): “Mình đã cất ba quả vào giỏ rồi. Mình còn bao nhiêu quả để tung?”
+Màn hình (Chờ thao tác): Hiện ba lựa chọn 5, 6, 7 theo thứ tự đảo, giữ rõ nhóm quả còn lại trên mặt đất và giỏ có ba quả. HS chọn số; không hiện phép tính hay yêu cầu tính nhẩm. Khi sai: “Lúc đầu mình có chín quả, đã cất ba quả. Bạn xem lại số quả còn trên mặt đất nhé!” Giữ nguyên trạng thái cho chọn lại.
+Khi đúng bước 2: HS chọn 6. Ẩn ba lựa chọn, lưu đáp án và trạng thái chín quả ban đầu đã giảm còn sáu quả trên mặt đất do cất ba quả. Giữ kết quả này để phát voice nhắc mục tiêu. Không yêu cầu HS chạm từng quả để tung.
+Giọng nói nhắc lại mục tiêu (Xương): “Bạn vừa vận dụng kiến thức về phép trừ đến mười để biết sau khi cất bớt ba quả, mình còn sáu quả để tung.”
+Màn hình (Tự động chuyển nhịp): Sau voice, Xương nhấc nắp đang đặt trên đất và đậy kín giỏ chứa ba quả để dành. Xương tự động cúi nhặt từng quả, đứng sau vạch, cầm và tung lần lượt cả sáu quả còn lại về phía vòng. Mỗi quả chỉ rời nhóm chờ tung khi được nhặt, bay sau khi rời tay rồi rơi, chạm đất và dừng ở vị trí đã lưu. Không yêu cầu HS bấm hoặc chạm để tung; khóa thao tác trong diễn hoạt, không tự tung lại khi nghe lại. Quả tung thứ 1, 3, 5, 6 rơi phía gần; quả thứ 2, 4 rơi phía bên kia, ngoài khung nhìn. Kết thúc: nhóm chờ tung trên đất sau vạch hết quả, giỏ vẫn có ba quả, sáu quả ở nơi rơi. Xương dùng tay mang giỏ đến vị trí thu nhặt thuận tiện gần vạch rồi đặt giỏ xuống mặt đất. Giữ cùng cột, vạch và sáu vị trí rơi; chuyển sang Nhịp 2.
+Nhịp 2 – Nhặt lại quả còn để mang về
+Mục tiêu thực tế: Thu nhặt các quả đã tung và mang về cả chín quả ban đầu, không bỏ quên dụng cụ trên sân.
+Mục tiêu Toán học: Bài 8. Vận dụng bảng cộng và bảng trừ trong phạm vi 10 để tính số quả trong giỏ sau khi cất bốn quả tìm thấy (3 + 4 = 7), rồi xác định số quả còn phải tìm (9 − 7 = 2). Mỗi kết quả phục vụ một công đoạn thu nhặt. Không bắt buộc HS tính nhẩm, không chấm thời gian hay suy ra chiến lược từ đáp án; có thể dùng cách tính đã học và hỗ trợ trực quan khi cần.
+Giọng nói dẫn dắt (Xương): “Chơi xong rồi! Mình mang chín quả còn đến đây. Mình muốn mang cả chín quả về.”
+Màn hình (Tự động): Giỏ kín chứa ba quả chưa tung; bốn quả đã tung nằm tại đúng vị trí rơi phía gần, hai quả phía bên kia ngoài khung nhìn. Hiện ba lựa chọn 6, 7, 8 theo thứ tự đảo. Chưa mở giỏ hoặc cho kéo quả.
+  
+
+Hình 10. Bốn quả đã tung ở phía gần; giỏ kín chứa ba quả chưa dùng; hai quả phía bên kia chưa xuất hiện.
+Giọng nói – Câu hỏi Toán học (Xương): “Trong giỏ có ba quả. Mình tìm thấy bốn quả ở đây. Nếu cất thêm bốn quả này, trong giỏ có tất cả bao nhiêu quả?”
+Màn hình (Chờ thao tác): HS chọn số lượng sẽ có trong giỏ. Giữ giỏ kín và bốn quả nhìn thấy; không hiện phép tính hoặc đọc sẵn kết quả.
+Khi sai: “Trong giỏ có ba quả. Mình tìm thấy thêm bốn quả. Bạn tính lại nhé!” Nếu HS cần hỗ trợ trực quan, Xương nhấc nắp và đặt phẳng cạnh giỏ để HS quan sát ba quả, ghi mức hỗ trợ; không bắt buộc một cách tính.
+Khi đúng bước 1: HS chọn 7. Ẩn lựa chọn; nếu giỏ còn đóng, Xương mở nắp và đặt phẳng trên mặt đất cạnh giỏ. Giữ đúng ba quả đã cất.
+Giọng nói giao nhiệm vụ (Xương): “Bạn cất những quả mình vừa tìm thấy vào giỏ nhé!”
+Màn hình (Chờ thao tác): HS kéo từng quả từ vị trí rơi phía gần vào giỏ mở. Quả phải nằm trong lòng giỏ, không xuyên thành, treo trên miệng hoặc lơ lửng; nắp đặt phẳng trên mặt đất. Cho kéo trả và sửa; chạm “Cất xong”. Nếu còn quả chưa cất ở phía này, nhắc “Vẫn còn quả ở đây. Bạn cất vào giỏ nhé!” Khi đã cất bốn quả, giỏ chứa bảy quả. Xương nhấc nắp từ đất lên bằng tay rồi đậy kín; giữ hai quả phía bên kia đúng vị trí rơi.
+Màn hình (Tự động): Giữ giỏ kín chứa bảy quả; phía gần không còn quả đã tung. Hai quả ở phía bên kia vẫn ngoài khung nhìn. Hiện ba lựa chọn 1, 2, 3 theo thứ tự đảo.
+  
+
+Hình 11. Đã cất bốn quả phía gần; giỏ kín chứa bảy quả, còn hai quả chưa nhặt ngoài khung nhìn.
+Giọng nói – Câu hỏi Toán học (Xương): “Lúc đầu mình mang chín quả. Trong giỏ đã có bảy quả rồi. Mình còn phải tìm bao nhiêu quả nữa?”
+Màn hình (Chờ thao tác): HS chọn số quả cần tìm. Không ghi số lên giỏ hoặc hiển thị các quả phía bên kia trước khi HS trả lời.
+Khi sai: “Lúc đầu mình có chín quả, trong giỏ có bảy quả. Bạn tính lại nhé!” Nếu cần hỗ trợ trực quan, Xương mở giỏ, đặt nắp xuống đất để HS quan sát lại bảy quả, ghi mức hỗ trợ; không buộc HS tính nhẩm.
+Khi đúng bước 2: HS chọn 2. Ẩn lựa chọn, lưu kết quả, làm nổi bật hướng sang phía bên kia vòng. Không tự chuyển cảnh.
+Giọng nói giao nhiệm vụ (Xương): “Còn hai quả nữa. Bạn đưa mình sang bên kia để tìm nhé!”
+Màn hình (Chờ thao tác): HS chạm hướng đi; Xương đậy nắp nếu đang mở, dùng tay mang cùng giỏ đi, camera dịch ngang trong cùng sân. Hiện đúng hai quả nằm trên mặt đất ở vị trí đã rơi phía bên kia. Xương đặt giỏ kín chứa bảy quả xuống mặt đất cạnh mình.
+  
+
+Hình 12. Xương tìm thấy hai quả ở phía bên kia; giữ cùng giỏ chứa bảy quả.
+Giọng nói giao nhiệm vụ (Xương): “Tìm thấy rồi! Bạn cất hai quả này vào giỏ nhé!”
+Màn hình (Chờ thao tác): Xương mở nắp giỏ và đặt nắp phẳng trên mặt đất cạnh giỏ; HS kéo từng quả từ vị trí rơi vào lòng giỏ, cho kéo trả và sửa trước khi xác nhận “Cất xong”. Nếu còn quả trên đất, nhắc cất nốt. Sau khi đủ chín quả, Xương nhấc nắp và đậy kín. Không để quả, nắp hoặc giỏ lơ lửng; không nhân đôi hoặc làm mất quả.
+Khi đúng: Cùng một giỏ chứa cả chín quả ban đầu; không còn quả trên sân. Lưu hai đáp án, mức hỗ trợ, việc thu nhặt và đủ chín ID.
+Giọng nói nhắc lại mục tiêu (Xương): “Bạn vừa luyện tập nội dung bảng cộng và bảng trừ để biết số quả trong giỏ và số quả còn phải tìm.”
+Hoàn thành khu vực tung còn
+Màn hình (Tự động): Giữ Xương và giỏ đã đóng nắp chứa chín quả; sau voice nhắc mục tiêu, ghi nhận hoàn thành khu vực và áp dụng Quy ước điều hướng chung.
+Giọng nói xác nhận (Xương): “Chúng mình chơi vui mà còn cất đồ gọn gàng nữa. Cảm ơn bạn nhé!”
+Yêu cầu animation: Giữ một cột/vòng, một vạch mức ném cố định cách xa cột, nhóm chờ tung sau vạch, một giỏ và chín ID quả. Ban đầu 9 quả trên đất, giỏ 0, chưa tung; HS cất 3 quả, nhóm đất 9 → 6, giỏ 0 → 3; HS chọn số 6. Sau kết quả đúng và voice nhắc mục tiêu, Xương tự động tung lần lượt cả sáu quả, nhóm chờ tung 6 → 0, giỏ vẫn 3, không chờ chạm từng quả. Quả thứ 1, 3, 5, 6 rơi phía gần; quả thứ 2, 4 rơi phía bên kia. Thu nhặt đúng từng ID, giỏ 3 → 7 → 9. Mỗi vật đứng/nằm trên bề mặt đỡ, nắp mở phải được cầm hoặc đặt phẳng trên đất, nắp đóng khớp miệng giỏ; quả cất nằm trong lòng giỏ, đúng lớp che khuất của thành trước và không xuyên vật. Chỉ quả đang được nhặt, kéo, cầm hoặc đang bay mới ở trên không; khi thả hợp lệ phải hạ xuống vị trí đỡ và dừng. Quả tung chỉ bay từ tay Xương, theo quỹ đạo rồi rơi và dừng trên đất. Khóa tương tác trong diễn hoạt, bảo toàn ID và trạng thái, không chạy lại khi nghe lại. Số quả, số để dành, cách chơi sáu quả và bố trí sân là mô phỏng, không phải thể lệ chính thức.
+4. Kết thúc bài vận dụng
+Điều kiện kết thúc: HS đã hoàn thành cả ba khu vực và chạm “Về lễ hội” ở khu vực cuối cùng.
+Màn hình (Tự động): Hiển thị lại toàn cảnh với dấu tích ở cả ba khu vực; Xương đứng ở tiền cảnh. Phát âm thanh vỗ tay ngắn. Không tạo thêm background hoặc màn thưởng.
+Giọng nói (Xương): “Hôm nay chúng mình đã cùng treo khăn piêu, tìm hiểu cơm lam và chơi tung còn. Đi chơi hội cùng bạn thật vui! Hẹn gặp lại bạn nhé!”
+Màn hình (Tự động): Kết thúc bài vận dụng ngay tại màn toàn cảnh sau lời chào của Xương; ghi nhận hoàn thành.
+III. ĐỐI CHIẾU MỤC TIÊU CHƯƠNG 1
+Căn cứ: Mục lục Toán lớp 1 – Thành Nhân, Chương 1 (tr. 1–2), và tài liệu Yêu cầu cần đạt CT GDPT 2018 môn Toán lớp 1 (tr. 1–2, 4) trong nguồn Project. Chọn tám mục tiêu cốt lõi đại diện cho tám bài; một mục tiêu đích thuộc một khu vực duy nhất. Bài 2 có hai cụm Khám phá nhưng vẫn là một bài học. Các phép đếm, chữ số và quan hệ phụ thuộc tất yếu trong nhiệm vụ khác chỉ là kiến thức nền, không gán mục tiêu trùng hoặc tính tiến độ lần nữa.
+
+
+Bài học / mục tiêu
+	Nhiệm vụ tương ứng
+	Bằng chứng vận dụng
+	Bài 1. Nhiều hơn, ít hơn, bằng nhau
+	Màn 1, nhịp 2: Chọn khung và treo khăn piêu.
+	Chọn khung n ô và treo n khăn, mỗi ô một khăn; trực tiếp thể hiện bằng nhau. Nhiều hơn/ít hơn xuất hiện khi so sánh khung không phù hợp, không bắt buộc chọn sai.
+	Bài 2. Các số đến 10
+	Màn 1, nhịp 1: Đếm khăn chuẩn bị trưng bày.
+	Chọn đúng chữ số n tương ứng nhóm khăn (n = 4 hoặc 6 theo lượt); lưu số lượng thực tế. Không đánh giá riêng từng số, đọc hoặc viết số.
+	Bài 3. Số 0
+	Màn 2, nhịp 1: Chọn giỏ đựng cơm lam.
+	Chọn đúng giỏ mang số 0 trong năm giỏ cùng kích thước đang đóng nắp, trước khi quan sát số ống; mở nắp kiểm chứng không có ống, giữ đúng giỏ cho các nhịp sau.
+	Bài 4. So sánh và xếp thứ tự số đến 10
+	Màn 2, nhịp 2: Sắp xếp các phần cơm lam.
+	HS đọc và so sánh bốn thẻ số trên bốn giỏ cùng kích thước đang đóng nắp, trực tiếp đổi vị trí cả giỏ để tạo thứ tự 2, 3, 6, 8 từ trái sang phải; không dựa vào số ống nhìn thấy; dùng hai phần đầu cho nhịp gộp. Chưa đánh giá riêng dấu so sánh và thứ tự giảm.
+	Bài 5. Tách và gộp số
+	Màn 2, nhịp 4: Chuẩn bị phần ăn và phần mang về.
+	HS chuyển toàn bộ năm ống từ giỏ nguồn sang hai đích riêng: một ống trên đĩa và bốn ống trong túi mang về; giỏ nguồn không còn ống. Nhận biết năm gồm một và bốn; không đánh giá riêng mọi cách tách gộp.
+	Bài 6. Phép cộng đến 10
+	Màn 2, nhịp 3: Gom hai phần cơm lam vào giỏ.
+	Chọn tổng 5 từ hai nhóm 2 và 3 trong hai giỏ mở nắp; trực tiếp chuyển toàn bộ năm ống vào cùng giỏ đựng. Hai nguồn về 0, một nhóm kết quả có 5 ống; các nhóm không liên quan đã được cất ngoài vùng nhìn.
+	Bài 7. Phép trừ đến 10
+	Màn 3, nhịp 1: Chuẩn bị quả còn để chơi.
+	HS trực tiếp cất 3 trong nhóm 9 quả trên đất vào giỏ, nhóm nguồn còn 6; chọn đúng số 6 để xác định kết quả 9 − 3 = 6. Sau khi đúng, Xương tự động tung cả 6 quả. Bằng chứng phép trừ là hành động bớt và số còn lại của cùng nhóm, không phải thao tác tung.
+	Bài 8. Bảng cộng và bảng trừ
+	Màn 3, nhịp 2: Nhặt lại quả còn để mang về.
+	Tính 3 + 4 = 7 để biết số quả trong giỏ khi cất bốn quả phía gần, trực tiếp cất bốn quả; tính 9 − 7 = 2 để tìm hai quả phía bên kia rồi cất vào cùng giỏ. Bảo toàn chín ID; lưu đáp án và hỗ trợ, không suy diễn chiến lược nhẩm.
+	Phạm vi đánh giá: Tám bài có tám mục tiêu cốt lõi được thiết kế thành tám nhịp, không có mục tiêu đích lặp giữa các khu vực. Bài 8 tạo cơ hội vận dụng bảng cộng và bảng trừ trong phạm vi 10; CT GDPT 2018 có yêu cầu cộng, trừ nhẩm nhưng lời giao nhiệm vụ trong bài vận dụng không bắt buộc HS tính nhẩm hay một cách tính cụ thể. Ứng dụng ghi nhận đáp án, thao tác và hỗ trợ, không đánh giá riêng chiến lược tính nhẩm. Các mục tiêu chi tiết như đọc/viết mọi chữ số, đếm xuôi/ngược, dấu so sánh, số liền trước/sau, mọi cách tách gộp, viết phép tính, hoàn thành bảng cộng/trừ, lập phép tính tương ứng và biểu thức hai dấu không được đánh giá riêng trong lượt vận dụng này. Không coi hoàn thành một nhịp là thành thạo toàn bộ bài học.
+IV. YÊU CẦU BỔ SUNG (NẾU CÓ)
+Tài nguyên thiết kế cần bổ sung hoặc xác nhận
+Cần xác nhận catalog hoặc bổ sung Xương theo mẫu, bốn background, hoa ban, khăn piêu (nhóm 4 hoặc 6), ống cơm lam đã chín, năm giỏ tre cùng kiểu và kích thước với nắp đóng/mở, thẻ số lượng gắn giỏ, đĩa và túi đựng thực phẩm có trạng thái mở/đóng, chín quả còn không ghi số, cột/vòng còn, một giỏ tre có nắp đóng/mở và một vạch mức ném cố định cách xa cột còn. Không tạo vòng tròn bao nhóm quả. Background cận cảnh gian ẩm thực tối giản, chỉ có bàn, khung sạp, biển tên và dấu hiệu văn hóa tối thiểu; không có các món ăn khác; background sân đủ chiều ngang để dịch camera sang phía bên kia vòng. Không cần các nút khoảng cách, nhiều vạch đứng, quả có nhãn số, bảng điểm hoặc nhân vật phụ.
+Cần xác nhận khung tre 3, 4, 5, 6, 7 ô và trạng thái khăn piêu vắt qua thanh tre; bố cục phải đủ rộng cho lượt sáu khăn. Dấu tích hoàn thành và vùng chạm là lớp giao diện.
+Cần xác nhận asset diễn hoạt Xương tại sân tung còn: tư thế đi, cúi nhặt, cầm quả còn, vung tay, tung và đứng chờ; điểm gắn quả còn với bàn tay. Chỉ cần một mẫu nhân vật Xương, không cần diễn hoạt người chơi phụ. Giữ đúng mẫu, trang phục và tỉ lệ nhân vật; chưa xác nhận catalog đã có đầy đủ.
+Kỹ thuật cần xác nhận/mở rộng
+Cần xác nhận backend/frontend hỗ trợ kéo thả vào vùng chứa hoặc vùng nhận tự do trên mặt sân, đổi vị trí, lưu trạng thái, hiển thị/ẩn lớp asset; màn toàn cảnh có ba vùng chạm theo vị trí thực của khu vực, điều hướng hai chiều, zoom theo vùng chọn, khóa chạm khi chuyển cảnh và lưu trạng thái hoàn thành riêng từng khu vực.
+Kỹ thuật cần xác nhận: Sinh và lưu n = 4 hoặc 6 cho hai nhịp khăn, cấu hình khung n − 1, n, n + 1. Gian ẩm thực: sinh năm ID giỏ cùng kiểu với bộ số 6, 0, 2, 8, 3, lưu 19 ID ống; đảo vị trí ban đầu, tất cả giỏ đóng nắp. Khi chọn giỏ sai, mở đúng giỏ đã chọn, cho quan sát rồi đóng lại; khi chọn giỏ 0, mở nắp kiểm chứng và giữ giỏ này làm giỏ đựng. Giữ bốn giỏ còn lại đóng nắp khi đổi vị trí cùng thẻ số, chấm thứ tự 2, 3, 6, 8. Cất hai giỏ 6 và 8 ra khỏi vùng nhìn, giữ 14 ID ống và trạng thái; mở đúng hai giỏ nguồn 2 và 3. Sau chọn tổng 5, HS kéo đúng năm ống từ hai nguồn vào giỏ đựng, cập nhật thẻ nguồn về 0, cho kéo trả đúng nguồn; sau voice cất hai giỏ nguồn trống khỏi vùng nhìn. Giữ năm ID trong giỏ đựng; hiển thị đĩa và túi trống làm hai đích riêng, cho chuyển qua lại; chấm nguồn 0, đĩa 1, túi 4. Đóng túi sau voice nhắc mục tiêu. Không sinh thêm ống, không hiển thị lại các nhóm đã cất. Sân tung còn: cố định vị trí vạch mức ném và cột còn cách nhau, đặt nhóm chờ tung sau vạch, cùng phía Xương đứng; phân nhóm bằng vị trí và trạng thái logic, không vẽ vùng tròn hoặc yêu cầu sắp xếp quả theo ô; lưu chín ID quả và trạng thái chờ tung trên đất/cầm/đã tung/vị trí rơi/đã cất trong giỏ. HS kéo cất ba quả từ nhóm chín trên đất vào giỏ, cho kéo trả; xác nhận nhóm đất còn sáu, giỏ có ba, chọn số 6. Sau voice nhắc mục tiêu, tự động diễn hoạt sáu lượt tung nối tiếp, không chờ chạm; khóa tương tác và giữ vị trí rơi. Dịch camera ngang cùng cảnh, kéo đúng các quả đã tung vào giỏ. Lưu đáp án, thao tác và mức hỗ trợ của hai câu tính ở nhịp 2; không bắt buộc tính nhẩm, không reset khi nghe lại. Cần xác nhận lớp che khuất, điểm gắn tay, vị trí đặt nắp và bề mặt đỡ; vật được kéo khi thả phải hạ đúng lòng vật chứa/mặt đất, không xuyên thành hay lơ lửng.
+Cần mở rộng kỹ thuật nếu chưa có các cơ chế nêu trên. Chưa xác nhận khả năng triển khai đầy đủ trên backend/frontend; chưa gán questionType và detailType khi chưa kiểm chứng. Giữ nguyên contract Question hiện hành.
+Kỹ thuật cần xác nhận (voice nhắc lại mục tiêu): Mỗi nhịp có một đoạn voice sau kết quả đúng, chờ phát xong mới chuyển nhịp hoặc hiện điều hướng; dùng đúng tên nội dung Toán; nếu voice nêu số liệu thì dùng dữ kiện thực tế của lượt chơi. Không cần lớp gợi nhớ, bộ hình recap hay cue làm sáng riêng. Dùng chung nút nghe lại hiện có, không phát chồng; không ghi nhận tiến độ khi chỉ nghe lại.
+Đề xuất dữ liệu tiến độ Toán (giao diện cần xác nhận): Tách tiến độ 3 khu vực khỏi 8 nhịp/8 mục tiêu đích; mỗi bài có một mã mục tiêu cốt lõi duy nhất gắn với nhịp trong bảng đối chiếu. Lưu kết quả từng nhịp, đáp án và mức hỗ trợ nếu có. Bài 4 hoàn thành khi bố trí đủ bốn phần cơm lam theo thứ tự 2, 3, 6, 8; Bài 7 hoàn thành khi HS cất ba trong chín quả vào giỏ, xác định đúng sáu quả còn lại và Xương tự động tung hết sáu quả; Bài 8 hoàn thành khi trả lời đúng hai câu tính và cất lại cả chín quả; phân biệt có/không có hỗ trợ trực quan, không suy ra đã thành thạo hoặc đã dùng tính nhẩm. Không tính trùng khi nghe lại hoặc trở về toàn cảnh. Sổ tay kiến thức vẫn là đề xuất giao diện chưa chốt.
+Lưu ý: Hình minh họa là phác thảo bố cục, không phải asset sản xuất. Hình 2 minh họa n = 4; lượt n = 6 cần cập nhật hình nhóm khăn và khung tương ứng. Hình 3–3b thể hiện năm giỏ đóng nắp và bốn giỏ đóng nắp trước/sau khi xếp; Hình 4–5 chỉ thể hiện hai giỏ nguồn và giỏ đựng, gộp 2 + 3 thành 5; Hình 6–7 thể hiện một giỏ nguồn năm ống được tách thành hai đích riêng (đĩa 1, túi 4), giỏ nguồn về 0. Hai giỏ 6, 8 được cất khỏi vùng nhìn nhưng giữ ID và số lượng. Hình 4–7 phóng rõ đồ vật cần thao tác, không đổi góc nhìn hay kích thước tương đối thực tế. Hình 8–12 mô tả năm trạng thái cùng một sân: 9 quả trên đất, cất 3 còn 6, sau tung có 4 quả phía gần, sau cất bốn quả giỏ có 7, và sang bên kia tìm 2 quả. Giữ cùng cột, vạch, vị trí rơi khi dịch camera. Đã bỏ Hình 8a của tình huống cũ (tung ba quả trước). Các hình cơm lam và tung còn phải thể hiện đúng bề mặt đỡ, nắp đặt xuống mặt bàn/đất hoặc đậy khớp, vật nằm trong lòng vật chứa và lớp che khuất phù hợp; không vẽ vật đã thả hoặc nắp lơ lửng. Phong cách tham chiếu: Tệp tin thiết kế Ocean Math (https://drive.google.com/drive/folders/1LJUmsOyc6OjSzuo28y2ppRlhq_rheDZ3). Giữ đúng mẫu Xương. Khung tre chia ô, năm giỏ, thẻ số lượng, việc xếp bốn phần cơm lam theo số ống, chín quả, cất ba quả để dành và tung sáu quả, khoảng cách bố trí giữa vạch mức ném và cột còn và các vị trí rơi là mô phỏng sư phạm trên hoạt động đã chọn, không phải cách trưng bày hoặc thể lệ truyền thống cố định. Màn 3 là phần tập thử an toàn trong ứng dụng, không mô phỏng cuộc thi chính thức. Tư liệu kiểm chứng: UBND tỉnh Điện Biên, chương trình Lễ hội Hoa Ban và Ngày hội văn hóa năm 2025 có môn tung còn (https://dienbien.gov.vn/vi/bai-viet/VPUB--Nhung-diem-nhan-trong-khuon-kho-Le-hoi-Hoa-Bbrbnfi); Cục Thể dục thể thao, bài Ngày Xuân đến với Lễ hội Tung Còn của người Thái tỉnh Điện Biên (https://tdtt.gov.vn/the-thao-trong-nuoc/id/12696/ngay-xuan-den-voi-le-hoi-tung-con-cua-nguoi-thai-tinh-dien-bien), mô tả tung quả qua vòng từ vạch quy định. Ảnh tham chiếu VOV tại Lễ hội Ném còn Điện Biên năm 2025 cho thấy cách đặt quả trên mặt sân gần người tung (https://vov.vn/van-hoa/sac-mau-van-hoa-viet-nam-lao-trung-quoc-tai-le-hoi-nem-con-dien-bien-2025-post1255423.vov); không suy ra khoảng cách cố định hoặc giới hạn sáu quả. Bối cảnh cập nhật là mô phỏng trải nghiệm các nét văn hóa truyền thống của người Thái tại Lễ hội Hoa Ban hiện nay, không phục dựng hội cổ truyền riêng hoặc một kỳ lễ hội cụ thể. Căn cứ riêng khu ẩm thực: Báo Sơn La, 16/3/2025, “Tinh hoa ẩm thực độc đáo của dân tộc Thái” (https://baosonla.vn/van-hoa-xa-hoi/tinh-hoa-am-thuc-doc-dao-cua-dan-toc-thai-dG9OaJhHR.html), xác nhận trưng bày cơm lam, cá nướng, xôi ngũ sắc và món từ hoa ban; Sở VH,TT&DL Điện Biên, 14/3/2019, “Khai mạc Phiên chợ vùng cao” (https://svhttdl.dienbien.gov.vn/lehoihoaban/pages/2019/-Khai-mac-Phien-cho-vung-cao-1081.aspx), xác nhận không gian ẩm thực truyền thống, thủ công và trò chơi dân gian trong lễ hội. Cách chia phần, thẻ số, sắp xếp bốn giỏ đóng nắp và gom hai phần đầu là mô phỏng sư phạm được người dùng chọn, không khẳng định là cách trưng bày có thật. Điều chỉnh ngày 16/12/2026 nhằm giảm chi tiết gây nhiễu và làm rõ ý nghĩa số 0, thứ tự số, gộp hai nhóm và tách một toàn thể thành hai phần; chưa có kiểm nghiệm với HS. Chưa thử nghiệm trên HS, chưa xác nhận đầy đủ khả năng lập trình; không khẳng định mọi hoạt động xuất hiện cùng lúc ở mọi kỳ lễ hội.

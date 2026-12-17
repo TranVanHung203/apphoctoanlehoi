@@ -1,15 +1,22 @@
-import type { GameStageId } from './types';
+import type { GameStageId, MathObjectiveId } from './types';
 
 export type HighlightCueId =
   | 'hoa-ban'
   | 'area-khan-pieu'
-  | 'area-banh-giay'
+  | 'area-am-thuc'
   | 'area-tung-con'
   | 'slots'
-  | 'met'
+  | 'scarf-basket'
+  | 'source-baskets'
   | 'ring'
-  | 'baseline'
-  | 'con-zone';
+  | 'con-basket'
+  | 'con-direction';
+
+export interface TimedCueSegment {
+  cue: HighlightCueId;
+  startRatio: number;
+  endRatio: number;
+}
 
 export interface VoiceClip {
   id: string;
@@ -17,21 +24,69 @@ export interface VoiceClip {
   /** Optional visual cue synchronized with this clip */
   highlightCue?: HighlightCueId;
   /** Optional window [startRatio, endRatio] inside clip playback to trigger a transient highlight cue */
-  timedCue?: {
-    cue: HighlightCueId;
-    startRatio: number;
-    endRatio: number;
-  };
+  timedCue?: TimedCueSegment;
+  /** Optional sequence of windows inside clip playback to highlight different objects in sync */
+  timedCues?: TimedCueSegment[];
 }
 
 export const STAGE_PROGRESS: Record<GameStageId, { title: string }> = {
   PANORAMA: { title: 'Lễ hội Hoa Ban' },
   STAGE_1_THO_CAM: { title: 'Gian hàng khăn piêu' },
-  STAGE_2_1_MET_TRONG: { title: 'Gian hàng bánh giầy' },
-  STAGE_2_2_LA_CHUOI: { title: 'Gian hàng bánh giầy' },
-  STAGE_2_3_CHIA_BANH: { title: 'Gian hàng bánh giầy' },
-  STAGE_3_1_SAP_XEP: { title: 'Sân tung còn' },
-  STAGE_3_2_TUNG_CON: { title: 'Sân tung còn' },
+  STAGE_2_1_CHON_GIO: { title: 'Gian hàng ẩm thực Thái' },
+  STAGE_2_2_XEP_GIO: { title: 'Gian hàng ẩm thực Thái' },
+  STAGE_2_3_GOM_COM: { title: 'Gian hàng ẩm thực Thái' },
+  STAGE_2_4_CHIA_COM: { title: 'Gian hàng ẩm thực Thái' },
+  STAGE_3_1_CHUAN_BI: { title: 'Sân tung còn' },
+  STAGE_3_2_NHAT_CON: { title: 'Sân tung còn' },
+};
+
+export const OBJECTIVE_METADATA: Record<
+  MathObjectiveId,
+  { area: 'khan-pieu' | 'am-thuc' | 'tung-con'; beat: number; lessonName: string }
+> = {
+  'kp-1': { area: 'khan-pieu', beat: 1, lessonName: 'Các số đến 10' },
+  'kp-2': { area: 'khan-pieu', beat: 2, lessonName: 'Nhiều hơn, ít hơn, bằng nhau' },
+  'at-1': { area: 'am-thuc', beat: 1, lessonName: 'Số 0' },
+  'at-2': { area: 'am-thuc', beat: 2, lessonName: 'So sánh và xếp thứ tự số đến 10' },
+  'at-3': { area: 'am-thuc', beat: 3, lessonName: 'Phép cộng đến 10' },
+  'at-4': { area: 'am-thuc', beat: 4, lessonName: 'Tách và gộp số' },
+  'tc-1': { area: 'tung-con', beat: 1, lessonName: 'Phép trừ đến 10' },
+  'tc-2': { area: 'tung-con', beat: 2, lessonName: 'Bảng cộng và bảng trừ' },
+};
+
+export const GOAL_RECAP_VOICES: Record<MathObjectiveId, VoiceClip> = {
+  'kp-1': {
+    id: 'goal-kp-1',
+    text: 'Bạn vừa vận dụng kiến thức về các số đến mười để lấy đúng số khăn cần treo đấy!',
+  },
+  'kp-2': {
+    id: 'goal-kp-2',
+    text: 'Bạn vừa vận dụng kiến thức về nhiều hơn, ít hơn, bằng nhau để chọn khung có số ô bằng số khăn đấy!',
+  },
+  'at-1': {
+    id: 'goal-at-1',
+    text: 'Bạn vừa vận dụng kiến thức về số không để chọn giỏ chưa có cơm lam.',
+  },
+  'at-2': {
+    id: 'goal-at-2',
+    text: 'Bạn vừa vận dụng kiến thức về so sánh và xếp thứ tự số đến mười để xếp các phần cơm lam theo các số từ bé đến lớn.',
+  },
+  'at-3': {
+    id: 'goal-at-3',
+    text: 'Bạn vừa vận dụng kiến thức về phép cộng đến mười để tính tổng số ống cơm lam ở hai giỏ và gom chúng lại.',
+  },
+  'at-4': {
+    id: 'goal-at-4',
+    text: 'Bạn vừa vận dụng kiến thức về tách và gộp số để chia năm ống cơm lam thành hai phần: một ống và bốn ống.',
+  },
+  'tc-1': {
+    id: 'goal-tc-1',
+    text: 'Bạn vừa vận dụng kiến thức về phép trừ đến mười để chuẩn bị số quả mình cần tung đấy!',
+  },
+  'tc-2': {
+    id: 'goal-tc-2',
+    text: 'Bạn vừa vận dụng kiến thức về bảng cộng và bảng trừ để chuẩn bị những quả còn mình cần đấy!',
+  },
 };
 
 export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
@@ -53,7 +108,7 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
     },
   ],
 
-  // Giới thiệu ba khu vực trải nghiệm trên cùng toàn cảnh (chỉ giới thiệu hoạt động, chưa giao nhiệm vụ)
+  // Giới thiệu ba khu vực trải nghiệm trên cùng toàn cảnh (không giao nhiệm vụ Toán)
   AREA_TOUR: [
     {
       id: 'tour-khan',
@@ -61,9 +116,9 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
       highlightCue: 'area-khan-pieu',
     },
     {
-      id: 'tour-banh',
-      text: 'Đi hội còn có nhiều món ngon nữa đấy! Mọi người ghé gian hàng này để ăn bánh giầy.',
-      highlightCue: 'area-banh-giay',
+      id: 'tour-am-thuc',
+      text: 'Đi hội còn có nhiều món ngon nữa đấy! Mọi người ghé gian hàng này để xem và thưởng thức các món ăn truyền thống của dân tộc mình, như cơm lam.',
+      highlightCue: 'area-am-thuc',
     },
     {
       id: 'tour-con',
@@ -86,11 +141,11 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
     },
   ],
 
-  // Nút quay lại toàn cảnh sau khi hoàn thành khu vực
+  // Lời mời chuyển tiếp sau khi hoàn thành khu vực
   GO_NEXT_AREA_PROMPT: [
     {
       id: 'go-next-area',
-      text: 'Chúng mình đi chơi tiếp nhé!',
+      text: 'Chúng mình cùng đi khám phá tiếp nhé!',
     },
   ],
   RETURN_FESTIVAL_PROMPT: [
@@ -100,153 +155,138 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
     },
   ],
 
-  // Màn 1 – Cùng Xương treo khăn piêu
-  STAGE_1_INTRO: [
+  // Màn 1 – Cùng Xương treo khăn piêu (Nhịp 1 + Nhịp 2)
+  STAGE_1_1_PREP: [
     {
-      id: 's1-1',
-      text: 'Đến gian hàng khăn piêu rồi! Bạn nhìn những hoa văn trên khăn kìa!',
-    },
-    {
-      id: 's1-2',
-      text: 'Bạn giúp mình treo khăn lên để mọi người nhìn rõ hoa văn nhé!',
-    },
-  ],
-  STAGE_1_CHOOSE_FRAME: [
-    {
-      id: 's1-3',
-      text: 'Mỗi ô treo một chiếc khăn.',
-      highlightCue: 'slots',
-    },
-    {
-      id: 's1-4',
-      text: 'Bạn chọn khung có số ô bằng số khăn nhé!',
-    },
-  ],
-  STAGE_1_GUIDE_HANG: [
-    {
-      id: 's1-guide',
-      text: 'Bạn kéo từng chiếc khăn lên khung nhé!',
-    },
-  ],
-  STAGE_1_SUCCESS: [
-    {
-      id: 's1-ok-1',
-      text: 'Đẹp quá! Số ô bằng số khăn. Khăn nào cũng được treo lên rồi!',
-    },
-  ],
-
-  // Màn 2 – Trải nghiệm bánh giầy
-  STAGE_2_1_INTRO: [
-    {
-      id: 's21-1',
-      text: 'Đến gian hàng bánh giầy rồi! Chúng mình cùng thử bày bánh nhé!',
-    },
-    {
-      id: 's21-2',
-      text: 'Số ghi trước mỗi mẹt cho biết trong mẹt có bao nhiêu chiếc bánh.',
-    },
-    {
-      id: 's21-3',
-      text: 'Mình cần một chiếc mẹt để bày bánh. Bạn chạm vào chiếc mẹt chưa có bánh nhé!',
-    },
-  ],
-  STAGE_2_1_SUCCESS: [
-    {
-      id: 's21-ok-1',
-      text: 'Đúng rồi! Trong mẹt không có chiếc bánh nào. Chúng mình dùng mẹt này để bày bánh nhé!',
-    },
-  ],
-  STAGE_2_2_INTRO: [
-    {
-      id: 's22-1',
-      text: 'Bánh giầy được làm từ gạo nếp đấy! Mình muốn bày hết bánh ở hai đĩa lên mẹt này.',
-      highlightCue: 'met',
-    },
-    {
-      id: 's22-2',
-      text: 'Cả hai đĩa có tất cả bao nhiêu chiếc bánh nhỉ?',
-    },
-    {
-      id: 's22-3',
-      text: 'Mỗi chiếc bánh cần một miếng lá chuối. Bạn kéo vừa đủ lá chuối vào mẹt để lót hết số bánh nhé!',
-    },
-  ],
-  STAGE_2_2_SUCCESS: [
-    {
-      id: 's22-ok-1',
-      text: 'Mỗi chiếc bánh đều có một miếng lá chuối bên dưới rồi. Trông ngon quá!',
-    },
-  ],
-  STAGE_2_3_INTRO: [
-    {
-      id: 's23-1',
-      text: 'Bạn kéo 5 chiếc bánh vào đĩa để chúng mình ăn nhé!',
-    },
-    {
-      id: 's23-2',
-      text: 'Những chiếc bánh còn lại, bạn kéo vào hộp để mình đậy nắp.',
-    },
-  ],
-  STAGE_2_3_SUCCESS: [
-    {
-      id: 's23-ok-1',
-      text: 'Bánh đã bày xong rồi! Hộp bánh cũng được đậy nắp để bánh không bị bụi. Cảm ơn bạn nhé!',
-    },
-  ],
-
-  // Màn 3 – Cùng Xương chơi tung còn
-  STAGE_3_1_INTRO: [
-    {
-      id: 's31-1',
-      text: 'Đến sân tung còn rồi! Mình sẽ thử tung quả còn qua chiếc vòng trên cao nhé!',
-      highlightCue: 'ring',
-    },
-  ],
-  STAGE_3_1_TASK: [
-    {
-      id: 's31-task',
-      text: 'Mình có ba quả còn để chơi trước, mỗi quả có một số riêng. Bạn giúp mình xếp ba quả còn thành một hàng ở đây, từ số bé đến số lớn, để mình tung lần lượt nhé!',
+      id: 's11-prep-4',
+      text: 'Những chiếc khăn piêu này có hoa văn đẹp quá! Mình muốn treo bốn chiếc lên để ngắm cho rõ. Bạn chọn bốn chiếc khăn mà bạn thích rồi đặt vào giỏ này nhé!',
       timedCue: {
-        cue: 'con-zone',
-        startRatio: 0.54,
-        endRatio: 0.82,
-      },
-    },
-  ],
-  STAGE_3_1_THROW_START: [
-    {
-      id: 's31-ok-throw',
-      text: 'Cảm ơn bạn! Bây giờ mình sẽ lấy từng quả còn để tung nhé!',
-    },
-  ],
-  STAGE_3_2_ASK: [
-    {
-      id: 's32-ask',
-      text: 'Mình được tung tất cả sáu quả còn. Mình đã tung ba quả rồi. Mình được tung thêm mấy quả nữa nhỉ? Bạn lấy vừa đủ quả còn cho mình chơi tiếp nhé!',
-      timedCue: {
-        cue: 'con-zone',
-        startRatio: 0.66,
+        cue: 'scarf-basket',
+        startRatio: 0.72,
         endRatio: 0.98,
       },
     },
   ],
-  STAGE_3_2_PLACE_HINT: [
+  STAGE_1_2_INTRO: [
     {
-      id: 's32-hint',
-      text: 'Bạn kéo quả còn vào chỗ này nhé!',
-      highlightCue: 'con-zone',
+      id: 's12-intro',
+      text: 'Khăn đã chuẩn bị xong rồi! Chúng mình tìm khung để treo hết những chiếc khăn này nhé!',
     },
   ],
-  STAGE_3_2_THROW_START: [
+  STAGE_1_2_CHOOSE_FRAME: [
     {
-      id: 's32-ok-throw',
-      text: 'Đủ rồi! Mình chơi tiếp nhé!',
+      id: 's12-slots',
+      text: 'Mỗi ô treo một chiếc khăn.',
+      highlightCue: 'slots',
+    },
+    {
+      id: 's12-choose',
+      text: 'Bạn chọn khung có số ô bằng số khăn mình đã chuẩn bị nhé!',
     },
   ],
-  STAGE_3_SUCCESS: [
+  STAGE_1_2_GUIDE_HANG: [
     {
-      id: 's3-ok-1',
-      text: 'Chơi tung còn vui quá! Cảm ơn bạn đã giúp mình chuẩn bị quả còn nhé!',
+      id: 's12-guide',
+      text: 'Bạn lấy những chiếc khăn trong giỏ treo lên khung này nhé!',
+    },
+  ],
+
+  // Màn 2 – Cùng Xương khám phá ẩm thực dân tộc Thái (Cơm lam, 4 Nhịp)
+  STAGE_2_1_INTRO: [
+    {
+      id: 's21-1',
+      text: 'Đến gian hàng ẩm thực rồi! Hôm nay mình muốn thưởng thức cơm lam.',
+    },
+    {
+      id: 's21-2',
+      text: 'Số ghi trước mỗi giỏ cho biết trong giỏ có bao nhiêu ống cơm lam.',
+    },
+    {
+      id: 's21-3',
+      text: 'Mình muốn chuẩn bị một giỏ để đựng cơm lam. Bạn tìm chiếc giỏ chưa có cơm lam nhé!',
+    },
+  ],
+  STAGE_2_2_INTRO: [
+    {
+      id: 's22-task',
+      text: 'Các giỏ có số ống cơm lam khác nhau. Bạn nhìn các số trên giỏ rồi xếp từ bé đến lớn để mình dễ chọn hai phần ít ống nhất nhé!',
+    },
+  ],
+  STAGE_2_3_ASK_TOTAL: [
+    {
+      id: 's23-lead',
+      text: 'Cơm lam là cơm được nấu trong ống tre đấy! Mình muốn gom hai phần cơm lam này vào giỏ để chia phần ăn và phần mang về.',
+      highlightCue: 'source-baskets',
+    },
+    {
+      id: 's23-question',
+      text: 'Giỏ này có hai ống cơm lam, giỏ kia có ba ống. Cả hai giỏ có tất cả bao nhiêu ống cơm lam? Bạn chọn số đúng nhé!',
+    },
+  ],
+  STAGE_2_3_MERGE_TASK: [
+    {
+      id: 's23-merge',
+      text: 'Bạn giúp mình gom hết cơm lam ở hai giỏ này vào giỏ đựng nhé!',
+    },
+  ],
+  STAGE_2_4_INTRO: [
+    {
+      id: 's24-task',
+      text: 'Mình muốn chia cơm lam thành hai phần. Bạn đặt một ống ra đĩa để ăn và cất bốn ống vào túi để mang về nhé!',
+    },
+  ],
+  STAGE_2_4_CONFIRM: [
+    {
+      id: 's24-confirm',
+      text: 'Cơm lam đã được chia xong rồi! Mình có một phần để ăn và một phần mang về.',
+    },
+  ],
+
+  // Màn 3 – Cùng Xương chơi tung còn (Nhịp 1, Nhịp 2 & Thu nhặt)
+  STAGE_3_1_INTRO: [
+    {
+      id: 's31-intro',
+      text: 'Đến sân tung còn rồi! Mình sẽ tung những quả còn qua chiếc vòng trên cao. Bạn giúp mình chuẩn bị quả còn nhé!',
+      highlightCue: 'ring',
+    },
+  ],
+  STAGE_3_1_PREP: [
+    {
+      id: 's31-prep',
+      text: 'Mình có chín quả còn. Mình muốn giữ lại năm quả để chơi sau. Bạn lấy những quả mình có thể tung trong lượt này rồi đặt vào giỏ nhé!',
+      timedCue: {
+        cue: 'con-basket',
+        startRatio: 0.65,
+        endRatio: 0.98,
+      },
+    },
+  ],
+  STAGE_3_2_PREP: [
+    {
+      id: 's32-prep',
+      text: 'Mình muốn tung hai quả để tập, rồi tung thêm hai quả nữa. Trong giỏ đã có một quả rồi. Bạn lấy thêm những quả mình cần cho cả hai lượt nhé!',
+      timedCue: {
+        cue: 'con-basket',
+        startRatio: 0.36,
+        endRatio: 0.62,
+      },
+    },
+  ],
+  STAGE_3_COLLECT_PROMPT: [
+    {
+      id: 's3-collect',
+      text: 'Chơi vui quá! Bạn giúp mình nhặt lại những quả còn rồi cất vào giỏ để mang về nhé!',
+      timedCue: {
+        cue: 'con-basket',
+        startRatio: 0.55,
+        endRatio: 0.92,
+      },
+    },
+  ],
+  STAGE_3_ENDING: [
+    {
+      id: 's3-ending',
+      text: 'Cảm ơn bạn đã giúp mình chuẩn bị và thu nhặt quả còn nhé!',
     },
   ],
 
@@ -254,58 +294,55 @@ export const VOICE_SCRIPTS: Record<string, VoiceClip[]> = {
   ENDING: [
     {
       id: 'end-1',
-      text: 'Hôm nay chúng mình đã cùng treo khăn piêu, bày bánh giầy và chơi tung còn. Đi chơi hội cùng bạn thật vui! Hẹn gặp lại bạn nhé!',
-    },
-  ],
-
-  // Phần nhắc lại kiến thức – “Cùng Xương nhớ lại”
-  RECAP_OPEN: [
-    {
-      id: 'recap-open',
-      text: 'Bạn vừa dùng Toán để giúp mình đấy! Cùng xem lại nhé!',
-    },
-  ],
-  RECAP_KHAN_PIEU: [
-    {
-      id: 'recap-kp-1',
-      text: 'Có bốn chiếc khăn và bốn ô. Mỗi ô treo một chiếc khăn, nên số khăn bằng số ô. Đó là so sánh số lượng!',
-    },
-  ],
-  RECAP_BANH_GIAY: [
-    {
-      id: 'recap-bg-1',
-      text: 'Số không cho biết trong mẹt không có chiếc bánh nào.',
-    },
-    {
-      id: 'recap-bg-2',
-      text: 'Hai cộng sáu bằng tám. Có tất cả tám chiếc bánh, nên mình cần tám miếng lá chuối để lót bánh.',
-    },
-    {
-      id: 'recap-bg-3',
-      text: 'Tám chiếc bánh được tách thành năm chiếc và ba chiếc. Năm và ba gộp lại thành tám.',
-    },
-  ],
-  RECAP_TUNG_CON: [
-    {
-      id: 'recap-tc-1',
-      text: 'Bạn đã xếp các quả còn từ số bé đến số lớn. Đó là xếp thứ tự các số!',
-    },
-    {
-      id: 'recap-tc-2',
-      text: 'Mình được tung sáu quả, đã tung ba quả. Sáu trừ ba bằng ba, nên mình được tung thêm ba quả.',
+      text: 'Hôm nay chúng mình đã cùng treo khăn piêu, tìm hiểu cơm lam và chơi tung còn. Đi chơi hội cùng bạn thật vui! Hẹn gặp lại bạn nhé!',
     },
   ],
 };
 
+export function getStage1PrepVoice(targetCount: 4 | 6): VoiceClip[] {
+  const word = targetCount === 4 ? 'bốn' : 'sáu';
+  return [
+    {
+      id: `s11-prep-${targetCount}`,
+      text: `Những chiếc khăn piêu này có hoa văn đẹp quá! Mình muốn treo ${word} chiếc lên để ngắm cho rõ. Bạn chọn ${word} chiếc khăn mà bạn thích rồi đặt vào giỏ này nhé!`,
+      timedCue: {
+        cue: 'scarf-basket',
+        startRatio: 0.72,
+        endRatio: 0.98,
+      },
+    },
+  ];
+}
+
 export const FEEDBACK_MESSAGES = {
-  STAGE_1_NO_RACK: 'Bạn chọn khung có số ô bằng số khăn nhé!',
-  STAGE_1_RACK_3_UNHUNG: 'Vẫn còn một chiếc khăn chưa được treo. Số ô ít hơn số khăn. Bạn thử chọn lại nhé!',
-  STAGE_1_RACK_5: 'Khăn đã treo hết nhưng vẫn còn một ô chưa có khăn. Số ô nhiều hơn số khăn. Bạn thử chọn lại nhé!',
-  STAGE_1_UNFINISHED: 'Vẫn còn khăn trên bàn. Bạn treo tiếp nhé!',
-  STAGE_2_1_WRONG: 'Mẹt này vẫn có bánh. Bạn thử tìm chiếc mẹt chưa có bánh nhé!',
-  STAGE_2_2_WRONG: 'Bạn nhìn lại bánh ở cả hai đĩa nhé! Mỗi chiếc bánh cần một miếng lá chuối.',
-  STAGE_2_3_PLATE_NOT_5: 'Bạn xem trên đĩa đã có đúng 5 chiếc bánh chưa nhé!',
-  STAGE_2_3_MET_REMAINING: 'Bạn cất hết những chiếc bánh còn lại vào hộp nhé!',
-  STAGE_3_1_WRONG: 'Mình muốn tung quả có số bé trước. Bạn xem lại các số nhé!',
-  STAGE_3_2_WRONG: 'Mình được tung sáu quả còn và đã tung ba quả rồi. Bạn xem mình được tung thêm mấy quả nữa nhé!',
+  STAGE_1_1_TOO_FEW_4:
+    'Mình muốn treo bốn chiếc khăn. Bạn đếm lại những chiếc khăn đã chọn rồi lấy thêm nhé!',
+  STAGE_1_1_TOO_MANY_4:
+    'Mình muốn treo bốn chiếc khăn thôi. Bạn đếm lại rồi cất bớt khăn nhé!',
+  STAGE_1_1_TOO_FEW_6:
+    'Mình muốn treo sáu chiếc khăn. Bạn đếm lại những chiếc khăn đã chọn rồi lấy thêm nhé!',
+  STAGE_1_1_TOO_MANY_6:
+    'Mình muốn treo sáu chiếc khăn thôi. Bạn đếm lại rồi cất bớt khăn nhé!',
+  STAGE_1_2_NO_RACK: 'Bạn chọn khung có số ô bằng số khăn mình đã chuẩn bị nhé!',
+  STAGE_1_2_RACK_LESS: 'Vẫn còn khăn chưa được treo. Số ô ít hơn số khăn. Bạn thử chọn lại nhé!',
+  STAGE_1_2_RACK_MORE: 'Khăn đã treo hết nhưng vẫn còn ô chưa có khăn. Số ô nhiều hơn số khăn. Bạn thử chọn lại nhé!',
+  STAGE_1_2_UNFINISHED: 'Vẫn còn khăn trong giỏ. Bạn treo tiếp nhé!',
+  STAGE_2_1_WRONG: 'Giỏ này vẫn có cơm lam. Bạn thử tìm chiếc giỏ chưa có cơm lam nhé!',
+  STAGE_2_2_WRONG_ORDER: 'Bạn nhìn các số trên giỏ rồi xếp lại từ bé đến lớn nhé!',
+  STAGE_2_3_WRONG_SUM: 'Bạn xem lại cả hai phần cơm lam nhé!',
+  STAGE_2_3_UNFINISHED: 'Bạn gom hết cơm lam ở cả hai giỏ này nhé!',
+  STAGE_2_4_REMAINING_BASKET: 'Vẫn còn cơm lam trong giỏ. Bạn chia hết vào đĩa và túi nhé!',
+  STAGE_2_4_WRONG: 'Bạn xem đĩa đã có một ống và túi đã có bốn ống chưa nhé!',
+  STAGE_3_1_TOO_FEW_BASKET:
+    'Mình muốn giữ lại năm quả thôi. Bạn xem lại những quả trên mặt đất rồi lấy thêm nhé!',
+  STAGE_3_1_TOO_MANY_BASKET:
+    'Mình muốn giữ lại năm quả để chơi sau. Bạn đặt bớt quả còn trở lại mặt đất nhé!',
+  STAGE_3_2_WRONG_PREP:
+    'Mình muốn tung hai quả rồi tung thêm hai quả nữa. Bạn xem lại số quả trong giỏ nhé!',
+  STAGE_3_COLLECT_REMAINING:
+    'Vẫn còn quả còn trên sân. Bạn nhặt hết rồi cất vào giỏ để mang về nhé!',
+  STAGE_3_COLLECT_FAR_ONLY:
+    'Vẫn còn quả còn ở bên kia cây nêu. Bạn sang bên kia nhặt thêm rồi cất vào giỏ nhé!',
+  STAGE_3_COLLECT_NEAR_ONLY:
+    'Vẫn còn quả còn ở bên này sân. Bạn quay lại nhặt hết vào giỏ nhé!',
 };
